@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Exam } from './screens/Exam.tsx'
 import { Practice } from './screens/Practice.tsx'
+import { useProgress } from './store/progress.ts'
 import { UpdateBanner } from './UpdateBanner.tsx'
 
 const TABS = ['Practice', 'Exam', 'Review', 'Stats'] as const
@@ -15,7 +17,7 @@ function Placeholder({ title, part }: { title: string; part: string }) {
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>('Practice')
+  const [tab, setTab] = useState<Tab>(() => (useProgress.getState().exam ? 'Exam' : 'Practice'))
   return (
     <>
       <UpdateBanner />
@@ -24,7 +26,7 @@ export default function App() {
       </header>
       <main>
         {tab === 'Practice' && <Practice />}
-        {tab === 'Exam' && <Placeholder title="Mock exam" part="P3" />}
+        {tab === 'Exam' && <Exam />}
         {tab === 'Review' && <Placeholder title="Review" part="P4" />}
         {tab === 'Stats' && <Placeholder title="Stats" part="P4" />}
         <footer className="muted">Version {__APP_VERSION__}</footer>
