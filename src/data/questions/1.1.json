@@ -1,0 +1,360 @@
+[
+  {
+    "id": "1.1-001",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A facilities department tracks maintenance requests in a shared spreadsheet and approves them by email. Every request goes through the same steps: submit, manager approval, assignment to a technician, and closure. How should this idea be rated as a candidate for a ServiceNow application?",
+    "options": [
+      "A poor fit, because spreadsheet-based processes should stay in spreadsheets and be imported only for reporting",
+      "A poor fit, because email approvals can only be automated through a third-party integration",
+      "A good fit, because it is a repeatable, spreadsheet-driven request process built on simple forms and approvals",
+      "A good fit, but only if the application is built in the global scope so that it can send email"
+    ],
+    "answer": [2],
+    "explanation": "ServiceNow's planning guidance lists simple forms, task and request management, spreadsheet-driven processes and repeatable processes as signs of a good fit. A fixed submit, approve, assign and close sequence that is currently held together by spreadsheets and email is exactly the kind of process the platform is meant to replace. Forms, approvals, assignment and notifications are all built into the platform.",
+    "whyWrong": {
+      "0": "Spreadsheet-driven processes are on the good-fit list. Replacing spreadsheets and email is one of the main reasons to build on the platform.",
+      "1": "Approvals and email notifications are native platform features, so no third-party integration is needed.",
+      "3": "Scope has nothing to do with fit. Applications are created in a private scope by default, and scoped applications can send notifications."
+    },
+    "refs": [
+      { "title": "Plan your application development", "url": "https://www.servicenow.com/docs/r/australia/application-development/plan-your-app-development.html" },
+      { "title": "Build the NeedIt Application (developer learning module)", "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_buildneedit_australia_tables%2Cnew_to_servicenow&module=learning+plan" }
+    ]
+  },
+  {
+    "id": "1.1-002",
+    "objective": "1.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "An architect is screening new app ideas against ServiceNow's fit guidance. Which two characteristics mark an idea as a POOR fit for the platform? (Choose two.)",
+    "options": [
+      "Orchestration of work across multiple systems",
+      "Streaming audio or video",
+      "Repeatable processes",
+      "A highly customized user interface",
+      "Integrations with third-party systems"
+    ],
+    "answer": [1, 3],
+    "explanation": "The guidance names five poor-fit characteristics: unstructured data, unrepeatable processes, content that needs graphics processing, streaming audio or video, and a highly customized user interface. The platform is built around structured records, standard forms and lists, and workflows. It is not built for media delivery or bespoke front ends.",
+    "whyWrong": {
+      "0": "Orchestration of multiple systems is on the good-fit list. The platform is often used to coordinate work across systems.",
+      "2": "Repeatable processes are a good fit, because they can be modelled as records moving through defined states and flows.",
+      "4": "Third-party integrations are listed as a good-fit characteristic."
+    },
+    "refs": [
+      { "title": "Plan your application development", "url": "https://www.servicenow.com/docs/r/australia/application-development/plan-your-app-development.html" }
+    ]
+  },
+  {
+    "id": "1.1-003",
+    "objective": "1.1",
+    "type": "multi",
+    "pick": 3,
+    "stem": "Which three characteristics does ServiceNow's planning guidance describe as signs that an application is a GOOD fit for the platform? (Choose three.)",
+    "options": [
+      "Task management",
+      "Unstructured data",
+      "Web and mobile access to the same apps and data at the same time",
+      "Content that needs graphics processing",
+      "A single experience that brings together functions from multiple systems",
+      "Unrepeatable processes"
+    ],
+    "answer": [0, 2, 4],
+    "explanation": "The good-fit list includes simple forms, task management, request management, spreadsheet-driven processes, repeatable processes, third-party integrations, orchestration of multiple systems, a single experience built from functions in multiple systems, and simultaneous web and mobile access to the same apps and data. All of these rely on structured records and workflows, which the platform handles natively.",
+    "whyWrong": {
+      "1": "Unstructured data is a poor-fit characteristic. The platform stores data in tables with defined fields.",
+      "3": "Content that needs graphics processing is on the poor-fit list.",
+      "5": "Unrepeatable processes are a poor fit, because there is no stable workflow to model and automate."
+    },
+    "refs": [
+      { "title": "Plan your application development", "url": "https://www.servicenow.com/docs/r/australia/application-development/plan-your-app-development.html" },
+      { "title": "Plan your app development (App Engine Studio)", "url": "https://www.servicenow.com/docs/r/australia/application-development/app-engine-studio/before-you-begin.html" }
+    ]
+  },
+  {
+    "id": "1.1-004",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "An organization already runs ITSM. A team wants a travel-request app in which employees submit trips, managers approve them, and a travel desk books them. A consultant proposes adding travel fields and states to the Incident table, so the team can reuse ITSM's forms and assignment. What does ServiceNow recommend?",
+    "options": [
+      "Build a new application with App Engine tools, because the travel workflow does not extend ITSM's intended purpose",
+      "Customize the Incident table, because reusing an existing product is always cheaper than building a new app",
+      "Log travel requests as incidents with a dedicated Travel category, so that no new tables are needed",
+      "Copy the ITSM tables and logic into a new scope and relabel them for travel"
+    ],
+    "answer": [0],
+    "explanation": "ServiceNow advises customizing an existing product only when the change extends that product's intended purpose, such as adding IT functionality to ITSM. A travel workflow has different data, roles and processes. Repurposing ITSM for it leads to workflow conflicts, performance problems and harder upgrades. The guidance recommends building a new application with App Engine developer products instead.",
+    "whyWrong": {
+      "1": "Heavily customizing a product to repurpose it creates technical debt and upgrade work. The guidance warns against exactly this.",
+      "2": "This still repurposes ITSM. Travel data would mix with IT incidents and distort their roles, reports and service levels.",
+      "3": "Copying a product's design into a new scope carries over IT-specific data and logic, and duplicates its maintenance burden. A purpose-built app is the recommended route."
+    },
+    "refs": [
+      { "title": "Use App Engine instead of customizations", "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/use-app-engine-instead-of-customizations.html" }
+    ]
+  },
+  {
+    "id": "1.1-005",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "In which situation does ServiceNow guidance support customizing an existing product application instead of building a new App Engine application?",
+    "options": [
+      "A business process loosely resembles the product's workflow but serves a different department",
+      "A novel use case that does not line up with any product's workflow",
+      "The product already has tables that could hold the new data if their labels were changed",
+      "The change extends the product's intended purpose, such as adding IT-specific functionality to ITSM"
+    ],
+    "answer": [3],
+    "explanation": "The rule of thumb is to customize a product only when the change extends what that product is meant to do. When a process only augments a product without following its workflow, is a novel use case, or would require bending a product away from its purpose, create a new application. That keeps the product upgradeable and the new work isolated.",
+    "whyWrong": {
+      "0": "A process that resembles a product's workflow without following it should become a new application, according to the guidance.",
+      "1": "A novel use case that matches no product workflow is a textbook reason to build a new app with App Engine.",
+      "2": "Relabelling a product's tables to store unrelated data is repurposing. That causes conflicts with the product's roles, processes and upgrades."
+    },
+    "refs": [
+      { "title": "Use App Engine instead of customizations", "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/use-app-engine-instead-of-customizations.html" }
+    ]
+  },
+  {
+    "id": "1.1-006",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A legal department handles contract requests in an ageing departmental application built on a legacy desktop database. Each request is submitted, reviewed by an attorney and then fulfilled. Why is this a strong candidate to rebuild on ServiceNow?",
+    "options": [
+      "ServiceNow can host and run the legacy desktop database without changes",
+      "It is a departmental application on a legacy platform with a request-fulfill pattern, which ServiceNow is well suited to automate",
+      "ServiceNow applications are expected to reproduce the legacy application's screens pixel for pixel",
+      "Contract documents are unstructured data, which the platform is optimized to process"
+    ],
+    "answer": [1],
+    "explanation": "ServiceNow's developer training calls the platform ideal for three kinds of business application. These are apps that replace processes managed in spreadsheets and email, apps that modernize departmental tools built on legacy platforms, and apps that automate processes, especially those with a request-fulfill pattern. This idea matches two of the three.",
+    "whyWrong": {
+      "0": "ServiceNow does not run legacy desktop databases. The app is rebuilt as tables, forms and flows on the platform.",
+      "2": "A highly customized user interface is a poor-fit characteristic. Platform apps use standard forms, lists and portals.",
+      "3": "Unstructured data is on the poor-fit list. The value here comes from the structured request process, not the documents."
+    },
+    "refs": [
+      { "title": "Build the NeedIt Application (developer learning module)", "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_buildneedit_australia_tables%2Cnew_to_servicenow&module=learning+plan" },
+      { "title": "Plan your application development", "url": "https://www.servicenow.com/docs/r/australia/application-development/plan-your-app-development.html" }
+    ]
+  },
+  {
+    "id": "1.1-007",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "While planning an app, a developer notes that each request needs the requester's name, department and manager. This information already exists in the instance. What does ServiceNow's planning guidance recommend?",
+    "options": [
+      "Import a nightly copy of the HR system's employee file into a new custom table",
+      "Add text fields for name, department and manager, and have requesters type the values",
+      "Use the data that already exists in the instance, such as user records, instead of duplicating it",
+      "Create a separate user table inside the app's scope, so the app does not depend on shared data"
+    ],
+    "answer": [2],
+    "explanation": "One of the planning questions asks whether the app's data already exists in the instance, such as user data, or must be entered or imported. The guidance is to use available data sources as much as possible, to avoid duplicating data. The professional developer guide adds that referencing existing tables such as User keeps data consistent and normalized.",
+    "whyWrong": {
+      "0": "This copies data that the instance already holds. The copy then has to be kept in sync.",
+      "1": "Free-text fields produce inconsistent data. The guide specifically warns against storing a user's name in a String field.",
+      "3": "This duplicates the User table and adds a custom table to license and maintain, for no benefit."
+    },
+    "refs": [
+      { "title": "Plan your app development (App Engine Studio)", "url": "https://www.servicenow.com/docs/r/australia/application-development/app-engine-studio/before-you-begin.html" },
+      { "title": "Professional Developer Guide for the Now Platform", "url": "https://developer.servicenow.com/print_page.do?release=australia&category=now-platform&identifier=pro-dev-intro&module=guide" }
+    ]
+  },
+  {
+    "id": "1.1-008",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "An organization wants any employee to be able to submit ideas for new apps. Ideas should go through approval, and duplicate requests should be filtered out before developers start building. Which ServiceNow capability is designed for this?",
+    "options": [
+      "The Application Intake process, with requests reviewed in App Engine Management Center",
+      "Update sets, with each idea captured as an update set and committed once approved",
+      "The ServiceNow Store, with each idea published as a private listing",
+      "Delegated development, with each requester granted a developer role"
+    ],
+    "answer": [0],
+    "explanation": "Application Intake lets anyone submit an app idea through a Service Catalog form. Flows in Workflow Studio route each idea for approval, and admins review the requests in App Engine Management Center. The process makes app ideas simpler to request, approve, track and store, gives visibility for planning, and filters out repetitive requests.",
+    "whyWrong": {
+      "1": "Update sets capture configuration changes so they can be moved between instances. They are not a way to collect or approve ideas.",
+      "2": "The ServiceNow Store distributes finished applications. It does not handle internal idea intake.",
+      "3": "Delegated development grants permission to build applications. It does not collect, approve or de-duplicate ideas."
+    },
+    "refs": [
+      { "title": "Plan your app development (App Engine Studio)", "url": "https://www.servicenow.com/docs/r/australia/application-development/app-engine-studio/before-you-begin.html" }
+    ]
+  },
+  {
+    "id": "1.1-009",
+    "objective": "1.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A developer is about to create a new scoped application and its first tables. Which two values should be decided carefully before creation, because they are effectively permanent afterwards? (Choose two.)",
+    "options": [
+      "The application's display name",
+      "The application scope (namespace), such as x_acme_legal_req",
+      "A table's label",
+      "A table's internal database name",
+      "The titles of the application's modules"
+    ],
+    "answer": [1, 3],
+    "explanation": "ServiceNow lists some application decisions as irreversible. The application scope name cannot be changed, and it prefixes every application file. Tables and fields have internal database names that should be edited only at creation time. Display names and labels, by contrast, can be changed at any point.",
+    "whyWrong": {
+      "0": "The application's display name can always be changed. Only the scope name is fixed.",
+      "2": "A table's label is what users see, and it can be edited later. Its internal name is the one to get right up front.",
+      "4": "Modules are ordinary application records whose titles can be edited at any time."
+    },
+    "refs": [
+      { "title": "Plan your app development (App Engine Studio)", "url": "https://www.servicenow.com/docs/r/australia/application-development/app-engine-studio/before-you-begin.html" },
+      { "title": "Professional Developer Guide for the Now Platform", "url": "https://developer.servicenow.com/print_page.do?release=australia&category=now-platform&identifier=pro-dev-intro&module=guide" }
+    ]
+  },
+  {
+    "id": "1.1-010",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer built a proof-of-concept app in a Personal Developer Instance (PDI). The organization has now approved it for production. Following ServiceNow guidance, what should happen next?",
+    "options": [
+      "Install the proof-of-concept app from the PDI directly on the production instance",
+      "Export the proof-of-concept app as an update set and import it into the organization's development instance",
+      "Keep developing in the PDI and promote to production from there",
+      "Rebuild the application in the organization's development instance, so that it follows the organization's testing and deployment process"
+    ],
+    "answer": [3],
+    "explanation": "Proof-of-concept apps belong in a sandbox or a PDI. A PDI has a different scope namespace from the company's instances, so the guidance says to rebuild the app in the organization's development instance rather than import it. Production apps should be created in that development instance, so that they go through the organization's testing and deployment process.",
+    "whyWrong": {
+      "0": "This skips the organization's testing and deployment process, and the app's scope namespace would not match the company's.",
+      "1": "The guidance says not to import proof-of-concept apps, because their scope namespace will not match the development instance's.",
+      "2": "Production apps should be created in the organization's development instance, not in a personal instance."
+    },
+    "refs": [
+      { "title": "Professional Developer Guide for the Now Platform", "url": "https://developer.servicenow.com/print_page.do?release=australia&category=now-platform&identifier=pro-dev-intro&module=guide" },
+      { "title": "Plan your app development (App Engine Studio)", "url": "https://www.servicenow.com/docs/r/australia/application-development/app-engine-studio/before-you-begin.html" }
+    ]
+  },
+  {
+    "id": "1.1-011",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "Applications are created in a private scope by default. Which requirement would justify building a custom application in the global scope instead?",
+    "options": [
+      "The team wants to link the application to a Git repository",
+      "The application has to delete data that belongs to global tables",
+      "Developers without the admin role will build the application through delegated development",
+      "The application needs several custom tables of its own"
+    ],
+    "answer": [1],
+    "explanation": "The professional developer guide says to build custom applications in scope unless one of three conditions applies. The app has to delete global data, it must change application access settings on multiple default tables, or it needs APIs that exist only in the global scope and that a passthrough script include cannot expose. Scoped apps also gain source control integration and delegated development, which global apps cannot use.",
+    "whyWrong": {
+      "0": "Source control integration works only for scoped applications, so this argues for a scoped app.",
+      "2": "Delegated development is available only to privately scoped applications.",
+      "3": "Scoped applications can have their own tables, so this does not require the global scope."
+    },
+    "refs": [
+      { "title": "Professional Developer Guide for the Now Platform", "url": "https://developer.servicenow.com/print_page.do?release=australia&category=now-platform&identifier=pro-dev-intro&module=guide" }
+    ]
+  },
+  {
+    "id": "1.1-012",
+    "objective": "1.1",
+    "type": "multi",
+    "pick": 3,
+    "stem": "According to ServiceNow developer training, which three aspects of an application should be planned, at a minimum, before development begins? (Choose three.)",
+    "options": [
+      "Business logic",
+      "The naming convention for update sets",
+      "User interface",
+      "The instance clone schedule",
+      "Data model",
+      "The names of the automated test suites"
+    ],
+    "answer": [0, 2, 4],
+    "explanation": "The training says that, at a minimum, you should plan the business logic, the user interface and the data model. For business logic, that means stating the problem, the desired outcomes, the stakeholders and the process. For the UI, it means deciding which interfaces and devices users need. For the data model, it means defining the tables and how they relate.",
+    "whyWrong": {
+      "1": "Update set naming is a team working practice, not part of an application's minimum design.",
+      "3": "Clone schedules are instance administration and do not shape what the application does.",
+      "5": "Test suites come later and are derived from the design. They are not one of the minimum planning areas."
+    },
+    "refs": [
+      { "title": "Build the NeedIt Application (developer learning module)", "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_buildneedit_australia_tables%2Cnew_to_servicenow&module=learning+plan" }
+    ]
+  },
+  {
+    "id": "1.1-013",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A team wants its changes to be as upgrade-safe as possible. According to ServiceNow, which change counts as a configuration rather than a customization?",
+    "options": [
+      "Editing the script of a baseline business rule",
+      "Modifying a baseline workflow to add extra steps",
+      "Changing the value of a system property",
+      "Building a custom Service Portal widget and portal"
+    ],
+    "answer": [2],
+    "explanation": "Configuration changes an application's behaviour through built-in tools, without changing baseline code or workflows. Examples are adjusting forms, setting ACLs and changing system property values, and these are generally upgrade-safe. Customization changes baseline code or flows, or adds scripts, custom tables, widgets or portals. Customized records are skipped during upgrades and need manual review.",
+    "whyWrong": {
+      "0": "Changing baseline code is customization. The edited record is skipped on upgrade and must be reviewed manually.",
+      "1": "Modifying a baseline workflow changes installed flows, so it is customization.",
+      "3": "ServiceNow lists creating custom widgets and portals as an example of customization."
+    },
+    "refs": [
+      { "title": "Customization vs configuration with ServiceNow Studio", "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/sn-studio-custom-vs-config.html" }
+    ]
+  },
+  {
+    "id": "1.1-014",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "Why does ServiceNow training recommend deciding on an application's tables and their relationships before building its logic and interface?",
+    "options": [
+      "Changing the data model later in development can force extensive rework of the application's logic",
+      "Access controls for a table can be created only at the moment the table is created",
+      "Tables added after an application's first version is published cannot be included in later versions",
+      "Forms and lists are generated only once, when a table is first saved"
+    ],
+    "answer": [0],
+    "explanation": "The training says tables are typically the first artifacts added to an application, and warns that changing the data model during development can cause extensive rework of the application's logic. Business rules, flows, forms and security all depend on the tables and fields. A settled data model therefore saves time later.",
+    "whyWrong": {
+      "1": "Table creation offers a shortcut for basic access controls, but access controls can be added or changed at any time.",
+      "2": "New tables can be added to an application and included in later versions.",
+      "3": "Forms and lists can be configured at any time after a table exists."
+    },
+    "refs": [
+      { "title": "Build the NeedIt Application (developer learning module)", "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_buildneedit_australia_tables%2Cnew_to_servicenow&module=learning+plan" }
+    ]
+  },
+  {
+    "id": "1.1-015",
+    "objective": "1.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A business sponsor assumes that a proposed app with eight new custom tables raises no licensing questions. What should the developer point out while assessing the app's fit and cost?",
+    "options": [
+      "Custom tables count against the subscription only when they extend the Task table",
+      "Subscriptions include custom table entitlements, so check them before creating custom tables",
+      "Tables created in a scoped application never count against entitlements",
+      "Only custom tables that hold more than one million records count against entitlements"
+    ],
+    "answer": [1],
+    "explanation": "ServiceNow application subscriptions include custom table entitlements. You can create custom tables up to the limit in the subscription, and the docs say to check the entitlements before creating tables and not to create more tables than needed. Only specific categories, such as the exempted tables defined in the Custom Table Guide, do not count.",
+    "whyWrong": {
+      "0": "Counting does not depend on extending Task. Custom tables generally count, whatever their parent.",
+      "2": "Scope does not exempt a table. Custom tables in scoped apps are mapped to subscriptions like any other.",
+      "3": "There is no record-count threshold. Entitlements count tables, not rows."
+    },
+    "refs": [
+      { "title": "Create a table", "url": "https://www.servicenow.com/docs/r/australia/platform-administration/table-administration-and-data-management/t_CreateATable.html" },
+      { "title": "Grandfathered and exempted tables", "url": "https://www.servicenow.com/docs/r/australia/platform-administration/grandfathered-and-exempt-tables-v2.html" }
+    ]
+  }
+]
