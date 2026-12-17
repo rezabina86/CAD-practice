@@ -1,0 +1,364 @@
+[
+  {
+    "id": "2.5-001",
+    "objective": "2.5",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A team is choosing between a record producer and a standard catalog item for a new self-service form. Which two statements describe record producers? (Choose two.)",
+    "options": [
+      "Submitting one creates a request and a requested item, like ordering a catalog item.",
+      "They create task-based records, such as incidents, directly in a target table.",
+      "They can create records only in global-scope tables.",
+      "They appear in the service catalog with a look and feel similar to catalog items.",
+      "They require the end user to have the itil role."
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "A record producer is a type of catalog item that lets end users create task-based records, such as incidents, from the service catalog. It looks like a catalog item but generates a record in its target table instead of a requested item. ServiceNow advises against creating requested items from record producers: use a catalog item so the standard request process and workflows run.",
+    "whyWrong": {
+      "0": "That is what ordering a catalog item does. A record producer generates a record such as an incident instead of a requested item.",
+      "2": "A record producer can target tables in its own scope, and tables in other scopes that allow create access from other applications.",
+      "4": "Who can use a record producer is set by its own Roles and catalog settings. There is no general itil requirement."
+    },
+    "refs": [
+      {
+        "title": "Record Producer",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/c_RecordProducer.html"
+      },
+      {
+        "title": "Record Producer form",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/record-producer-form.html"
+      }
+    ]
+  },
+  {
+    "id": "2.5-002",
+    "objective": "2.5",
+    "type": "single",
+    "pick": 1,
+    "stem": "A record producer targets a custom table that has a field named short_description. The developer wants the end user's answer to fill that field without any script. What is the simplest way?",
+    "options": [
+      "Add a variable named description_text and an onSubmit catalog client script that copies it to the field",
+      "Add a UI policy on the target table that reads the variable's value",
+      "Add the target table to the record producer as a related list",
+      "Add a variable named short_description, using a variable type that matches the field's type"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "A record producer variable whose name matches a field on the target table fills that field when the record is created; for example, a caller_id variable fills the caller_id field of a new incident. Use a variable type that corresponds to the field type. Variables with other names need Map to field or a line in the producer's script instead.",
+    "whyWrong": {
+      "0": "This adds a script, which the requirement rules out, and a catalog client script runs in the browser, where it cannot write to the record being created.",
+      "1": "UI policies act on forms of the target table. They do not see record producer variables while the record is produced.",
+      "2": "Related lists show linked records on a form. They are not a way to map answers to fields."
+    },
+    "refs": [
+      {
+        "title": "Populate record producer data and redirect users",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/c_PopulatingRecordData.html"
+      },
+      {
+        "title": "KB0743074: \"Map to field\" disappears on variable record",
+        "url": "https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB0743074"
+      }
+    ]
+  },
+  {
+    "id": "2.5-003",
+    "objective": "2.5",
+    "type": "single",
+    "pick": 1,
+    "stem": "A record producer has a variable named impact_level, and its value must be stored in the impact field of the incident being created. Which line belongs in the record producer's Script field?",
+    "options": [
+      "current.impact = producer.impact_level;",
+      "producer.impact = current.impact_level;",
+      "g_form.setValue('impact', producer.impact_level);",
+      "current.impact_level = producer.impact;"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "In a record producer script, current is the record being created in the target table and producer holds the values the end user entered in the variables. To copy a variable into a field with a different name, assign current.<field_name> = producer.<variable_name>.",
+    "whyWrong": {
+      "1": "This reverses the objects: producer holds the user's answers and current is the record being created.",
+      "2": "g_form is a client-side form API, but the producer script runs on the server.",
+      "3": "This swaps the names: the incident has no impact_level field, and the variable is not called impact."
+    },
+    "refs": [
+      {
+        "title": "Populate record producer data and redirect users",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/c_PopulatingRecordData.html"
+      }
+    ]
+  },
+  {
+    "id": "2.5-004",
+    "objective": "2.5",
+    "type": "multi",
+    "pick": 3,
+    "stem": "Which three are documented ways for a record producer to put data into the record it creates? (Choose three.)",
+    "options": [
+      "A variable with the same name as a field on the target table",
+      "A catalog UI policy on the record producer that sets field values on the target table",
+      "The Template field, for static values that every generated record gets",
+      "A UI action on the target table's form",
+      "The Script field, using current and producer"
+    ],
+    "answer": [
+      0,
+      2,
+      4
+    ],
+    "explanation": "Record producers fill in the generated record in three ways, which can be combined. A variable named like a target field fills that field; the Template field assigns static values to every record the producer creates; and the Script field can assign any value using current (the new record), producer (the user's answers) and other server-side APIs.",
+    "whyWrong": {
+      "1": "Catalog UI policies control how variables behave on the producer's form (visible, mandatory, read only). They do not set fields on the target record.",
+      "3": "UI actions are buttons and links on the target table's forms and lists. They do not run when a record producer is submitted."
+    },
+    "refs": [
+      {
+        "title": "Populate record producer data and redirect users",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/c_PopulatingRecordData.html"
+      },
+      {
+        "title": "Record Producer form",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/record-producer-form.html"
+      }
+    ]
+  },
+  {
+    "id": "2.5-005",
+    "objective": "2.5",
+    "type": "single",
+    "pick": 1,
+    "stem": "A record producer is used in Service Portal. After submitting it, users must land on the portal's catalog home page. What should the developer add to the producer's Script field?",
+    "options": [
+      "producer.redirect = \"sp?id=sc_home\";",
+      "producer.portal_redirect = \"sp?id=sc_home\";",
+      "current.redirect = \"sp?id=sc_home\";",
+      "action.setRedirectURL(\"sp?id=sc_home\");"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "A record producer's script can send the user to a page after submission. producer.portal_redirect sets the redirect in Service Portal, and producer.redirect sets it in the platform UI, for example producer.redirect = \"home.do\". Without a script, the Redirect To field chooses between the generated record and the catalog home page.",
+    "whyWrong": {
+      "0": "producer.redirect applies to the platform UI. For Service Portal the docs use producer.portal_redirect.",
+      "2": "current is the record being created. Redirects are set on the producer object, not on the record.",
+      "3": "action.setRedirectURL() is used in UI action scripts, not in record producer scripts."
+    },
+    "refs": [
+      {
+        "title": "Populate record producer data and redirect users",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/c_PopulatingRecordData.html"
+      }
+    ]
+  },
+  {
+    "id": "2.5-006",
+    "objective": "2.5",
+    "type": "single",
+    "pick": 1,
+    "stem": "Without writing any script, a developer wants users taken straight to the incident their record producer created as soon as they submit it. What should be configured?",
+    "options": [
+      "A view rule on the Incident table",
+      "The Can cancel check box on the record producer",
+      "The record producer's Redirect To field, set to Generated Task record",
+      "The Hide on Service Portal check box on the record producer"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "The Redirect To field on the Record Producer form decides where the user goes after the record is generated: Generated Task record opens the record that was created, and Catalog Homepage returns to the service catalog. Its default comes from a Service Catalog property. Scripted redirects with producer.redirect or producer.portal_redirect are only needed for other destinations.",
+    "whyWrong": {
+      "0": "View rules choose which view a form opens in. They do not redirect users after a submission.",
+      "1": "Can cancel adds a Cancel button that returns the user to the last screen without submitting.",
+      "3": "This hides the record producer from Service Portal. It does not control the page shown after submission."
+    },
+    "refs": [
+      {
+        "title": "Record Producer form",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/record-producer-form.html"
+      }
+    ]
+  },
+  {
+    "id": "2.5-007",
+    "objective": "2.5",
+    "type": "single",
+    "pick": 1,
+    "stem": "A record producer's script sets several fields on current and ends with current.update(). Testing shows unexpected behaviour. What should the developer change?",
+    "options": [
+      "Replace current.update() with current.insert() so the record is saved only once",
+      "Move the field assignments into a catalog client script",
+      "Call current.setAbortAction(false) before current.update()",
+      "Remove current.update(), because the values assigned to current are saved when the platform generates the record"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "The Script field runs while the record is being generated, before it is inserted, and whatever it assigns to current is saved when the platform inserts the record. The docs warn not to call update or setAbortAction, or set sys_class_name, on current in a record producer script, because that causes unexpected behaviour.",
+    "whyWrong": {
+      "0": "The platform inserts the generated record itself. Calling insert() from the script would try to save it a second time.",
+      "1": "Catalog client scripts run in the browser on the producer's form and cannot set fields on the server-side record.",
+      "2": "The docs specifically say not to call setAbortAction on current in a record producer script."
+    },
+    "refs": [
+      {
+        "title": "Record Producer",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/c_RecordProducer.html"
+      },
+      {
+        "title": "Record Producer form",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/record-producer-form.html"
+      }
+    ]
+  },
+  {
+    "id": "2.5-008",
+    "objective": "2.5",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer needs record producer logic that runs on the submitted record only after it has been inserted into the target table. Which field on the Record Producer form is meant for this?",
+    "options": [
+      "Post insert script",
+      "Script",
+      "Template",
+      "An onSubmit catalog client script on the record producer"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "The Record Producer form has two script fields. Script runs while the record is being generated and assigns values to current. Post insert script runs on the submitted record after it has been inserted into the target table, and its values override both the target record values and the producer's template values.",
+    "whyWrong": {
+      "1": "Script runs as the record is generated, before it is inserted, which is why it assigns values to current rather than working on a saved record.",
+      "2": "Template holds static field assignments. It is not a script.",
+      "3": "An onSubmit catalog client script runs in the browser before the submission is sent, long before any record is inserted."
+    },
+    "refs": [
+      {
+        "title": "Record Producer form",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/record-producer-form.html"
+      }
+    ]
+  },
+  {
+    "id": "2.5-009",
+    "objective": "2.5",
+    "type": "single",
+    "pick": 1,
+    "stem": "A record producer is opened from a link that adds sysparm_source=kiosk to its URL. How can the producer's script read that value?",
+    "options": [
+      "producer.getParameterValue('sysparm_source')",
+      "current.getValue('sysparm_source')",
+      "RP.getParameterValue('sysparm_source')",
+      "g_form.getParameter('sysparm_source')"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "RP.getParameterValue() returns the value of a parameter passed on the URL. RP stands for Render Properties, not record producer. The docs' example, RP.getParameterValue('sysparm_id'), returns the sys_id of the record producer itself.",
+    "whyWrong": {
+      "0": "producer gives access to the user's variable answers (producer.<variable_name>). It is not how URL parameters are read.",
+      "1": "current is the record being created. sysparm_source is a URL parameter, not one of its fields.",
+      "3": "g_form is a client-side form API, but the producer script runs on the server."
+    },
+    "refs": [
+      {
+        "title": "Populate record producer data and redirect users",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/c_PopulatingRecordData.html"
+      }
+    ]
+  },
+  {
+    "id": "2.5-010",
+    "objective": "2.5",
+    "type": "multi",
+    "pick": 2,
+    "stem": "An administrator opens a table record under System Definition > Tables, clicks the Add to Service Catalog related link, selects four fields and saves. Which two results does this produce? (Choose two.)",
+    "options": [
+      "A record producer whose Table name is the table that was opened",
+      "A new form view on the table, named after the record producer",
+      "A catalog client script that copies each answer into its field",
+      "A variable for each selected field, named after the field's column and of a matching variable type",
+      "An ACL that grants create access on the table to every catalog user"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "Creating a record producer from a table record builds it for you. The producer's Table name is the opened table, and one variable is created per selected field: named after the column, labelled with the column label, with a corresponding variable type, and with question choices for choice fields. Because the names match the fields, the answers fill those fields automatically. The producer is added to the table's Record Producers related list.",
+    "whyWrong": {
+      "1": "No form view is created. The producer's variables are its user interface.",
+      "2": "No script is created or needed, because variables named after columns fill those fields automatically.",
+      "4": "No ACL is created. Access to the producer is set on the producer, and the table's security is unchanged."
+    },
+    "refs": [
+      {
+        "title": "Create record producers from tables",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/t_CreatingRecordProducersFromTables.html"
+      }
+    ]
+  },
+  {
+    "id": "2.5-011",
+    "objective": "2.5",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer is editing a variable and cannot find the Map to field option that a colleague used last week. The variable belongs to an ordinary catalog item that creates requested items. Why is the option missing?",
+    "options": [
+      "Map to field appears only after the variable is made mandatory.",
+      "Map to field is supported only on record producer variables.",
+      "Map to field is available only to users with the catalog_admin role.",
+      "Map to field stays hidden until the catalog item is published to Service Portal."
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Map to field lets a variable write its value to a chosen field of the target table. Only a record producer has a target table, so the option exists only on record producer variables and does not appear on variables of other catalog items.",
+    "whyWrong": {
+      "0": "Mandatory has nothing to do with it. The option depends on what kind of catalog item the variable belongs to.",
+      "2": "Roles are not the reason. ServiceNow documents that the option shows only on record producer variables.",
+      "3": "Publishing to a portal does not change which fields the variable form shows."
+    },
+    "refs": [
+      {
+        "title": "KB0743074: \"Map to field\" disappears on variable record",
+        "url": "https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB0743074"
+      }
+    ]
+  },
+  {
+    "id": "2.5-012",
+    "objective": "2.5",
+    "type": "single",
+    "pick": 1,
+    "stem": "A record producer in scoped application A must create records in a table that belongs to scoped application B. What must be true for this to work?",
+    "options": [
+      "The record producer must be moved into application B's scope.",
+      "Application B must be converted to a global application.",
+      "The table in application B must allow create access from applications in other scopes.",
+      "The producer's script must insert the record with GlideRecord, because Table name cannot point to another scope."
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "A record producer can create records in tables and database views in its own scope, and in tables of other scopes that allow create access from applications in other scopes. That permission is part of the target table's settings, so application B's owner decides whether other scopes may create its records.",
+    "whyWrong": {
+      "0": "Moving it is not required. A producer can target another scope's table when that table allows create access from other scopes.",
+      "1": "Converting the application is not the condition the docs give. Cross-scope create access is controlled by the table.",
+      "3": "Table name can point at another scope's table when create access is allowed, and a scripted insert would face the same cross-scope restriction."
+    },
+    "refs": [
+      {
+        "title": "Create a record producer",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/t_DefRecProdInSCat.html"
+      },
+      {
+        "title": "Record Producer",
+        "url": "https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/c_RecordProducer.html"
+      }
+    ]
+  }
+]

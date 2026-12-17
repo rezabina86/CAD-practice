@@ -1,0 +1,284 @@
+[
+  {
+    "id": "2.2-001",
+    "objective": "2.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "The Priority field is defined on the Task table with a default value of 4. New Incident records must default to 5, while Task and its other child tables keep 4. What should the developer do?",
+    "options": [
+      "Change the default value on the Priority dictionary entry of the Task table to 5",
+      "Create a second Priority field on the Incident table with a default value of 5",
+      "Create a dictionary override for Priority with Table set to Incident and Override default value selected",
+      "Write an onLoad client script on Incident that sets Priority to 5"
+    ],
+    "answer": [2],
+    "explanation": "A dictionary override lets a field inherited from a parent table behave differently on one extended table. Open the field's dictionary entry, add a record in the Dictionary Overrides related list, choose the child table and select Override default value. The parent table and its other child tables keep the original default.",
+    "whyWrong": {
+      "0": "Changing the parent's dictionary entry changes the default for Task and every table that extends it, not only Incident.",
+      "1": "Incident already inherits Priority from Task. A second field would duplicate the data and leave the inherited field unchanged.",
+      "3": "A client script runs only when a form loads, so records created by imports, scripts or integrations would not get the value. A dictionary default applies to every new record."
+    },
+    "refs": [
+      { "title": "Dictionary overrides", "url": "https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/c_DictionaryOverrides.html" },
+      { "title": "Define a dictionary override", "url": "https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/t_DefineADictionaryOverride.html" }
+    ]
+  },
+  {
+    "id": "2.2-002",
+    "objective": "2.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A field is defined on a parent table. Which two of its properties can a dictionary override change for one extended table? (Choose two.)",
+    "options": [
+      "Whether the field is mandatory",
+      "Its field type, for example from String to Integer",
+      "Its column name",
+      "Its reference qualifier",
+      "Its maximum length"
+    ],
+    "answer": [0, 3],
+    "explanation": "A dictionary override can change these aspects of an inherited field on one extended table: reference qualifier, dictionary attributes, default value, calculation, field dependency, default display value, and mandatory and read-only status. The field's type, name and length belong to the one column that parent and child share, so an override cannot change them.",
+    "whyWrong": {
+      "1": "Field type is not one of the aspects an override can change. Parent and child share the same column and type.",
+      "2": "A column name cannot be changed even on the field's own dictionary entry, and an override cannot rename it for a child table.",
+      "4": "Max length is not one of the documented override options. It is set on the field's dictionary entry."
+    },
+    "refs": [
+      { "title": "Dictionary overrides", "url": "https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/c_DictionaryOverrides.html" }
+    ]
+  },
+  {
+    "id": "2.2-003",
+    "objective": "2.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A field on a parent table has two dictionary attributes. A developer creates a dictionary override for a child table, selects Override attributes and enters one new attribute. What happens to the parent's two attributes on the child table?",
+    "options": [
+      "They still apply, and the override's attribute is added to them.",
+      "They still apply unless the new attribute conflicts with one of them.",
+      "They apply only to records created before the override existed.",
+      "They are ignored on the child table, so any that are still needed must also be entered in the override."
+    ],
+    "answer": [3],
+    "explanation": "When Override attributes is selected, the Attributes value of the override replaces the base table's attributes for that child table: the base attributes are ignored. To keep any of them, enter them in the override's Attributes field together with the new one.",
+    "whyWrong": {
+      "0": "The docs state that attributes defined on the base table are ignored when attributes are overridden. They are not merged.",
+      "1": "There is no merge-unless-conflict behaviour. The override's attributes replace the base attributes completely.",
+      "2": "Attributes control how the field behaves now. They are not tied to when a record was created."
+    },
+    "refs": [
+      { "title": "Define a dictionary override", "url": "https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/t_DefineADictionaryOverride.html" }
+    ]
+  },
+  {
+    "id": "2.2-004",
+    "objective": "2.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "The Install Status field on cmdb_ci defaults to 3. A developer adds a dictionary override so it defaults to 5 on cmdb_ci_hardware. With nothing else configured, what is the default on cmdb_ci_computer, which extends cmdb_ci_hardware?",
+    "options": [
+      "5, because tables extended from cmdb_ci_hardware inherit its override",
+      "3, because an override applies only to the exact table named in it",
+      "Empty, because a table below an overridden table loses the default",
+      "It depends on which table's form the record is opened from"
+    ],
+    "answer": [0],
+    "explanation": "Dictionary overrides are inherited by the tables that extend the overridden table. An override on cmdb_ci_hardware therefore also applies to cmdb_ci_computer and the other hardware classes. To give cmdb_ci_computer a different default, such as 3, add another override for that table.",
+    "whyWrong": {
+      "1": "Overrides are inherited down the table hierarchy, so the hardware override also applies to its child tables.",
+      "2": "The child table inherits the override's default value. It does not lose the default.",
+      "3": "A default comes from the record's table and its dictionary settings, not from the form used to open the record."
+    },
+    "refs": [
+      { "title": "Define a dictionary override", "url": "https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/t_DefineADictionaryOverride.html" }
+    ]
+  },
+  {
+    "id": "2.2-005",
+    "objective": "2.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "Working in the scoped application x_acme_travel, a developer adds a field labelled \"Approval code\" to the application's own table, x_acme_travel_request. What column name does the platform suggest?",
+    "options": [
+      "u_approval_code",
+      "approval_code",
+      "x_acme_travel_approval_code",
+      "x_acme_travel_request_approval_code"
+    ],
+    "answer": [1],
+    "explanation": "A new column's name is built from its label plus a prefix that depends on where the field is created: no prefix for a field on a table in the same scoped application, the scope as a prefix for a field added to a table in a different scope, and u_ for a field in the global application. The prefix cannot be changed, but the rest of the name can.",
+    "whyWrong": {
+      "0": "u_ marks custom fields created in the global application, not fields on a scoped application's own table.",
+      "2": "The scope prefix is added when the field is created on a table that belongs to a different scope, which is not the case here.",
+      "3": "The table name is never part of a column name."
+    },
+    "refs": [
+      { "title": "Dictionary entry form", "url": "https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/r_DictionaryEntryForm.html" }
+    ]
+  },
+  {
+    "id": "2.2-006",
+    "objective": "2.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A custom field is no longer used, but its values must stay in the database for existing reports. A developer clears the Active check box on its dictionary entry. What is the effect?",
+    "options": [
+      "The column and its data are deleted at the next upgrade.",
+      "The field stays on forms but becomes read only.",
+      "The field is removed from forms, but its data remains and server-side scripts can still read and write it.",
+      "The field is hidden from forms and lists, and GlideRecord queries on it no longer work."
+    ],
+    "answer": [2],
+    "explanation": "Clearing Active deactivates a field: it is removed from forms and hidden in the classic environment, but its data stays in the records. Existing reports keep working, inactive fields can still be queried, and server-side GlideRecord scripts can read and write them. Admin-configured lists keep showing the field until the list layout is updated.",
+    "whyWrong": {
+      "0": "Deactivating never deletes a column. Deleting is a separate Delete Column action, and only custom fields can be deleted.",
+      "1": "Read-only behaviour is set with the read-only options, not with Active. An inactive field is removed from forms.",
+      "3": "Inactive fields are still available for queries, and GlideRecord can read and write them."
+    },
+    "refs": [
+      { "title": "Dictionary entry form", "url": "https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/r_DictionaryEntryForm.html" }
+    ]
+  },
+  {
+    "id": "2.2-007",
+    "objective": "2.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A field is no longer needed on a form. Which two statements about removing it versus deleting it are correct? (Choose two.)",
+    "options": [
+      "An admin can delete any field from its table, including base system fields.",
+      "ServiceNow recommends removing a field from forms and lists rather than deleting it.",
+      "Removing a field from the form layout also deletes the column's data.",
+      "Only custom fields can be deleted; base system fields cannot, and missing base fields are recreated on upgrade.",
+      "Deleting a custom field keeps its data in the table so the field can be restored later."
+    ],
+    "answer": [1, 3],
+    "explanation": "Removing a field from a form or list layout only changes what is displayed; the column and its data stay in the table. Deleting uses Delete Column on the dictionary entry (or Delete on the Dictionary list), is possible only for custom fields, and removes the column itself. Base system fields cannot be deleted and come back on upgrade, which is why ServiceNow recommends removing fields from forms and lists instead.",
+    "whyWrong": {
+      "0": "Base system fields cannot be deleted. Only custom fields, such as those starting with u_, can.",
+      "2": "The form layout only controls what is displayed. The column and its data stay in the table.",
+      "4": "Deleting a column removes it, and its values, from the table. The confirmation also warns that related records may be deleted."
+    },
+    "refs": [
+      { "title": "Delete a field from a table", "url": "https://www.servicenow.com/docs/r/platform-administration/t_DeleteFields.html" },
+      { "title": "Form layout", "url": "https://www.servicenow.com/docs/r/platform-administration/configure-form-layout.html" }
+    ]
+  },
+  {
+    "id": "2.2-008",
+    "objective": "2.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A custom choice field, Risk, has the choices Low (value 1), Medium (value 2) and High (value 3). New records must default to Medium. What should the developer enter in the field's Default value?",
+    "options": [
+      "Medium",
+      "javascript:'Medium'",
+      "choice:Medium",
+      "2"
+    ],
+    "answer": [3],
+    "explanation": "A default value must be the value stored in the field, not the label users see; for a choice field that is the choice's value, here 2. A default can be a constant or a javascript: expression. It fills the field on the blank form for a new record, and again on insert if the field is still empty.",
+    "whyWrong": {
+      "0": "Medium is the label. A choice field stores the choice value, so the default must be 2.",
+      "1": "This script returns the label text, which still does not match the stored value 2.",
+      "2": "There is no choice: prefix for default values. Constants are typed as they are, and scripts start with javascript:."
+    },
+    "refs": [
+      { "title": "Specify a default field value", "url": "https://www.servicenow.com/docs/r/platform-administration/t_SpecifyingADefaultValue.html" }
+    ]
+  },
+  {
+    "id": "2.2-009",
+    "objective": "2.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A reference field to the User [sys_user] table should default to the user who creates the record. What should the developer enter as the field's Default value?",
+    "options": [
+      "javascript:gs.getUserName()",
+      "javascript:g_user.userID",
+      "javascript:gs.getUserID()",
+      "current_user"
+    ],
+    "answer": [2],
+    "explanation": "A dictionary default value can be a script that starts with javascript:. It runs on the server, so it uses server-side APIs such as GlideSystem (gs). A reference field stores the sys_id of the referenced record, and gs.getUserID() returns the sys_id of the current user.",
+    "whyWrong": {
+      "0": "gs.getUserName() returns the user name, such as abel.tuter, not the sys_id that a reference field stores.",
+      "1": "g_user is a client-side object, but dictionary default values are evaluated on the server.",
+      "3": "Without the javascript: prefix this is a literal string, and it is not a sys_id."
+    },
+    "refs": [
+      { "title": "Specify a default field value", "url": "https://www.servicenow.com/docs/r/platform-administration/t_SpecifyingADefaultValue.html" }
+    ]
+  },
+  {
+    "id": "2.2-010",
+    "objective": "2.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A developer selects the Mandatory check box on a field's dictionary entry. Which two statements are true? (Choose two.)",
+    "options": [
+      "The field is mandatory everywhere it appears on a form, not only in one view.",
+      "Records inserted by web services or background scripts are also rejected when the field is empty.",
+      "If the field is a True/False field, making it mandatory has no effect.",
+      "The field becomes mandatory only in the table's Default view.",
+      "The rule also applies to fields with the same name on unrelated tables."
+    ],
+    "answer": [0, 2],
+    "explanation": "Dictionary Mandatory is global: the field is mandatory wherever it appears on a form. It is not enforced for web services or background scripts, so use a data policy when the rule must hold there too. A True/False field always has a value (true or false), so making it mandatory changes nothing. To make an inherited field mandatory only on a child table, use a dictionary override.",
+    "whyWrong": {
+      "1": "The docs state that dictionary-mandatory does not work for web services or background scripts. A data policy is needed for those.",
+      "3": "Mandatory fields are global. The setting is not tied to a view.",
+      "4": "A dictionary entry belongs to one table's field. Fields on unrelated tables have their own dictionary entries."
+    },
+    "refs": [
+      { "title": "Make a field mandatory", "url": "https://www.servicenow.com/docs/r/platform-administration/t_MakingAFieldMandatory.html" }
+    ]
+  },
+  {
+    "id": "2.2-011",
+    "objective": "2.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A custom field has been in production for months and holds data in many records. The developer wants to change its type on the dictionary entry. Which change is allowed?",
+    "options": [
+      "Any change, because the platform converts existing values automatically",
+      "Only a change between logical types that map to the same physical database type, such as Choice and String",
+      "Only a change to the Reference type, because a reference field can store any value",
+      "None: a field's type can never be changed after it is created"
+    ],
+    "answer": [1],
+    "explanation": "A field's type can be changed only when no data would be lost. An empty field can change to any type. Once the field holds data, you can only switch between logical types that map to the same physical database type, such as Choice and String or Duration and Date/Time, and string length changes must not truncate existing values.",
+    "whyWrong": {
+      "0": "The platform does not convert data freely. It only allows changes that cannot lose data.",
+      "2": "A reference field stores sys_ids, so converting other data to a reference is exactly the kind of change that loses data.",
+      "3": "Type changes are allowed when they lose no data, and any change is allowed while the field is empty."
+    },
+    "refs": [
+      { "title": "Dictionary entry data types", "url": "https://www.servicenow.com/docs/r/platform-administration/r_ValidDataTypeChanges.html" },
+      { "title": "Dictionary entry form", "url": "https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/r_DictionaryEntryForm.html" }
+    ]
+  },
+  {
+    "id": "2.2-012",
+    "objective": "2.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A custom String field displays as a single-line text box, but users need to write several paragraphs in it. Which change to the field's dictionary entry gives a multi-line text box?",
+    "options": [
+      "Increase Max length to a value above 254, such as 1000",
+      "Select the Display check box",
+      "Reduce Max length below 255 so the platform switches to a text area",
+      "Create a dictionary override on the same table that changes the type to Journal"
+    ],
+    "answer": [0],
+    "explanation": "For a String field, Max length sets both the database type and how the field is drawn: below 255 characters it is a single-line field, and above 254 it is a multi-line text box. The platform maps the length to the nearest physical type, which can give more room than requested. Only reduce a length while the field holds no data, because truncation loses data.",
+    "whyWrong": {
+      "1": "Display marks the field whose value is shown for the record in reference fields. It does not change how the field is drawn.",
+      "2": "Lengths below 255 give a single-line field. Lengths above 254 give the multi-line box.",
+      "3": "Dictionary overrides apply to extended tables and cannot change a field's type."
+    },
+    "refs": [
+      { "title": "Dictionary entry form", "url": "https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/r_DictionaryEntryForm.html" }
+    ]
+  }
+]

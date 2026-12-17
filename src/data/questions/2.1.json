@@ -1,0 +1,368 @@
+[
+  {
+    "id": "2.1-001",
+    "objective": "2.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer opens Form Designer for a custom table, drags a String item from the Field Types tab onto the form layout, labels it \"Badge number\" and saves. What is the result?",
+    "options": [
+      "The field is added to the current view only; no column exists until a dictionary entry is created manually.",
+      "A new column with its own dictionary entry is created on the table, and the field appears on the form.",
+      "A form annotation labelled \"Badge number\" is added, which shows on the form but stores no data.",
+      "A dictionary override for the field is created on the table's parent table."
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Dragging an item from the Field Types tab in Form Designer creates a new field in the selected table when the layout is saved: a column with a dictionary entry, placed on the form. The Fields tab, by contrast, lists columns that already exist so you can show or hide them. Form Builder, which ServiceNow now recommends over Form Designer, has the same options.",
+    "whyWrong": {
+      "0": "Adding a field type creates the field in the table when the layout is saved; you do not create the dictionary entry separately.",
+      "2": "Annotations are a separate item on the Field Types tab. A String field type creates a real column that stores data.",
+      "3": "Dictionary overrides change an inherited field on a child table; Form Designer does not create one when you add a field."
+    },
+    "refs": [
+      {
+        "title": "Form designer",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/c_FormDesign.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-002",
+    "objective": "2.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "Most users work with the Default view of the Incident form. A developer needs a different arrangement of fields for the facilities team without changing what anyone else sees. What should the developer create?",
+    "options": [
+      "A new form section on the Default view that only the facilities team can see",
+      "A personalized form for each member of the facilities team",
+      "A new view of the Incident form, configured with the fields the team needs",
+      "A copy of the Incident table that extends Task, with its own form"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "A form layout belongs to one table-and-view combination: there is only one Incident form for the Default view. To give a group a different layout without touching the Default view, create a new view and configure its fields. A view rule or the module's view setting can then open the form in that view for the team.",
+    "whyWrong": {
+      "0": "A section is part of the view it is added to, so a new section on the Default view changes the form for everyone using that view. Sections are not targeted at teams.",
+      "1": "Personalizing changes a form only for the user who does it. It is not a layout a developer defines for a team.",
+      "3": "A second table would split the data in two. The requirement is only a different layout for the same records."
+    },
+    "refs": [
+      {
+        "title": "Form designer",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/c_FormDesign.html"
+      },
+      {
+        "title": "View management",
+        "url": "https://www.servicenow.com/docs/r/platform-user-interface/view-management-overview.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-003",
+    "objective": "2.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Besides fields, which two kinds of items can a developer place on a form layout so that they appear on the form? (Choose two.)",
+    "options": [
+      "Form annotations",
+      "Business rules",
+      "Access control rules",
+      "Related lists",
+      "Script includes"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "The form layout in Form Designer has a cell for every field, section, annotation, UI element (such as a formatter) and related list on the form, and its position sets where the item appears. Business rules, script includes and ACLs are separate records that can affect how a form behaves, but they are never placed on its layout.",
+    "whyWrong": {
+      "1": "Business rules are server-side scripts that run on database operations. They are not layout elements.",
+      "2": "ACLs control access to records and fields and are configured under System Security, not on the form layout.",
+      "4": "Script includes are reusable server-side code called from other scripts. They never appear on a form layout."
+    },
+    "refs": [
+      {
+        "title": "Form designer",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/c_FormDesign.html"
+      },
+      {
+        "title": "Form layout",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/configure-form-layout.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-004",
+    "objective": "2.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "Users keep entering the wrong cost centre on a custom form. The developer wants a permanent blue box of instructions directly above the Cost centre field, without writing any script. What should the developer add?",
+    "options": [
+      "A hint on the field's label, so the text appears when users point to the field",
+      "An onLoad client script that calls g_form.addInfoMessage()",
+      "A field style on the Cost centre dictionary entry that colours the field blue",
+      "A form annotation of type Info Box Blue, placed above the Cost centre field"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Form annotations add on-screen instructions or separators to a form. In Form Layout, move * Annotation into the Selected list above the field it describes and pick a type: Info Box Blue, Info Box Red, Line Separator, Section Details, Section Separator or Text. The text can be plain text or HTML, and no scripting is needed.",
+    "whyWrong": {
+      "0": "A hint only shows as hover text when the user points to the field. It is not a permanent box on the form.",
+      "1": "This needs a script, which the requirement rules out, and addInfoMessage() shows the message at the top of the form rather than next to the field.",
+      "2": "Field styles change how a field's value looks. They do not add instructions."
+    },
+    "refs": [
+      {
+        "title": "Form layout",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/configure-form-layout.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-005",
+    "objective": "2.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "An application is used in English and French. A form annotation holds instructions that must appear in each user's own language. What should the developer do?",
+    "options": [
+      "Create a message record for each language with the same key, and reference that key in the annotation with ${gs.getMessage(\"key\")}",
+      "Create a French view of the form and a view rule that selects it when the user's language is French",
+      "Enter both translations in the annotation, separated by a Line Separator annotation",
+      "Set the glide.ui.form_annotations system property to the list of supported languages"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Annotation text is translated with message records (System UI > Messages). Create one message per language with the same key, then put ${gs.getMessage(\"key\")} in the annotation, and each user sees the text for their language. The glide.ui.form_annotations property only turns form annotations on or off for the instance.",
+    "whyWrong": {
+      "1": "A view per language duplicates the whole layout and still translates nothing. Message records are the documented way to translate annotation text.",
+      "2": "Every user would see both languages, because nothing selects the text by language.",
+      "3": "glide.ui.form_annotations is a true/false property that enables or disables form annotations. It holds no language settings."
+    },
+    "refs": [
+      {
+        "title": "Form annotations",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/c_FormAnnotation.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-006",
+    "objective": "2.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer uses Form Designer to add three sections to a form and reorders them. Which statement about the first section on the form is correct?",
+    "options": [
+      "It can be deleted like any other section once at least one other section exists.",
+      "Its label is displayed as the form title, and the section cannot be removed.",
+      "It is shown as a separate tab even when tabbed forms are turned off.",
+      "It is visible only to users with the personalize_form role."
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "A form always keeps a first section that shows the table's label: it cannot be removed, and its label is displayed as the form title. Further sections group related fields, can use a one- or two-column layout, and become tabs when tabbed forms are on. Users always see the first section; only the sections after it are tabbed.",
+    "whyWrong": {
+      "0": "The docs state that the first section cannot be removed. Only the sections after it can be deleted.",
+      "2": "With tabbed forms on, the first section is always visible and only later sections become tabs. With tabs off, sections are shown one after another.",
+      "3": "Sections are not restricted by role. What users can see is controlled by views, ACLs and UI policies."
+    },
+    "refs": [
+      {
+        "title": "Form designer",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/c_FormDesign.html"
+      },
+      {
+        "title": "Form layout",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/configure-form-layout.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-007",
+    "objective": "2.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "To save users scrolling, a developer wants the editable Due date field to appear in both the Details and the Planning sections of the same form view. What does ServiceNow advise?",
+    "options": [
+      "This is fine, because the platform keeps both copies of the field in sync.",
+      "It works only if the second copy is added with Form Builder rather than Form Layout.",
+      "Avoid it: two editable copies of one field can cause data loss and stop UI and data policies working properly.",
+      "It is allowed only when the field is mandatory in the dictionary."
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "The Form Layout docs warn not to add the same field to more than one section unless the field displays read-only data. Two or more editable instances of a field can cause data loss and prevent UI policies and data policies from working properly. Place an editable field in one section only.",
+    "whyWrong": {
+      "0": "The docs warn about exactly this case: duplicated editable fields can lose data, so the copies are not guaranteed to stay consistent.",
+      "1": "The warning is about the layout itself, whichever tool builds it.",
+      "3": "Mandatory status is irrelevant. The only exception the docs give is a field that displays read-only data."
+    },
+    "refs": [
+      {
+        "title": "Form layout",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/configure-form-layout.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-008",
+    "objective": "2.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "Yesterday a user switched the Incident form to the Mobile view. Today they open an emailed link to an incident that includes sysparm_view=vtb, but the form opens in the Mobile view. Why?",
+    "options": [
+      "sysparm_view is honoured only for lists, not for forms.",
+      "The vtb view has to be added to the user's roles before it can be used.",
+      "Views requested in a URL are ignored until the system cache is flushed.",
+      "The view the user picked was saved as a user preference, which takes precedence over sysparm_view unless sysparm_view_forced=true is added."
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "When a user switches views, the choice is saved as a user preference and becomes their default for that form. A saved preference wins over the sysparm_view URL parameter. To make the URL's view apply anyway, add sysparm_view_forced=true; administrators can also force a view with view rules.",
+    "whyWrong": {
+      "0": "sysparm_view selects the view for both lists and forms.",
+      "1": "Nothing in the scenario involves roles. The saved user preference is what overrides the view in the URL.",
+      "2": "Flushing the cache does not make a URL's view apply. The saved user preference is what overrides it."
+    },
+    "refs": [
+      {
+        "title": "View management",
+        "url": "https://www.servicenow.com/docs/r/platform-user-interface/view-management-overview.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-009",
+    "objective": "2.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "Users without the itil role must always see the Incident form in the ess view, even if they chose another view before. What should the developer configure?",
+    "options": [
+      "A view rule (System UI > View Rules) on the Incident table with an advanced script that checks the user's roles",
+      "A UI policy that hides every field that is not in the ess view for users without itil",
+      "An ACL that denies non-itil users read access to the Default view",
+      "A dictionary attribute on the Incident table that names ess as its default view"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "View rules override a user's saved view preference and force a specified view. A simple view rule uses conditions on the record's field values; an advanced view rule uses a script that can, for example, check gs.hasRole() and set answer to the view name. ServiceNow documents a script of this kind that sends users without itil to the ess view.",
+    "whyWrong": {
+      "1": "UI policies make fields visible, mandatory or read only; they do not switch the form to another view.",
+      "2": "ACLs secure access to records and fields. They do not choose which view a form opens in.",
+      "3": "No dictionary attribute assigns a form view by role. View rules do this."
+    },
+    "refs": [
+      {
+        "title": "Control when the system displays a view",
+        "url": "https://www.servicenow.com/docs/r/platform-user-interface/control-views.html"
+      },
+      {
+        "title": "Create a view rule",
+        "url": "https://www.servicenow.com/docs/r/platform-user-interface/t_CreateAViewRule.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-010",
+    "objective": "2.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "On the Problem form, a developer wants a related list of all incidents that have the same configuration item as the problem. No reference field links the two records this way. Which two steps are needed? (Choose two.)",
+    "options": [
+      "Add a reference field to Problem on the Incident table and fill it with a business rule",
+      "Create a relationship record in System Definition > Relationships that applies to Problem, queries from Incident and filters on the configuration item",
+      "Add the new relationship to the Problem form with Configure > Related Lists",
+      "Create a database view that joins Problem and Incident on the configuration item",
+      "Add the Incident table to the Problem form as an embedded list with Configure > Form Layout"
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "explanation": "Related lists normally come from reference fields or many-to-many relationships. When the link is something else, such as a shared configuration item, create a defined related list: a relationship record with Applies to table, Queries from table and a Query with script, for example current.addQuery('cmdb_ci', parent.cmdb_ci). The relationship then appears in the Available list of Configure > Related Lists, where you add it to the form.",
+    "whyWrong": {
+      "0": "This changes the data model and needs extra logic to keep the field filled in. A defined relationship shows the records without adding a column.",
+      "3": "A database view is a read-only join used mainly for reporting. It does not add a related list to the Problem form.",
+      "4": "The lists offered for embedding come from existing relationships. Without a relationship nothing links the records, so there is no list to embed."
+    },
+    "refs": [
+      {
+        "title": "Create defined related lists",
+        "url": "https://www.servicenow.com/docs/r/platform-user-interface/t_CreateDefinedRelatedLists.html"
+      },
+      {
+        "title": "Form layout",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/configure-form-layout.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-011",
+    "objective": "2.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A service desk agent uses Personalize Form to hide several fields on the Incident form. What effect does this have on other users?",
+    "options": [
+      "The fields are hidden for everyone who uses the same view.",
+      "None: personalizing a form changes it only for the user who personalized it.",
+      "The fields are hidden for all members of the agent's assignment groups.",
+      "The fields are moved from the Default view to a new view shared with the agent's team."
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Form personalization lets users with the required role (itil by default) adjust a form view for themselves only. To change a form for all users, someone with admin or personalize_form must configure the form layout instead.",
+    "whyWrong": {
+      "0": "That is what configuring the form layout does. Personalizing affects only the person who does it.",
+      "2": "Personalization is stored per user. It is not shared through group membership.",
+      "3": "No shared view is created. The change is kept for the individual user."
+    },
+    "refs": [
+      {
+        "title": "Form personalization",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/c_FormPersonalizationAdmin.html"
+      }
+    ]
+  },
+  {
+    "id": "2.1-012",
+    "objective": "2.1",
+    "type": "multi",
+    "pick": 3,
+    "stem": "ServiceNow now recommends Form Builder over Form Designer for configuring forms. Which three are documented ways to open Form Builder? (Choose three.)",
+    "options": [
+      "From a form's context menu: Configure > Form Builder",
+      "From Flow Designer, by adding a Form Builder action to a flow",
+      "From the Forms tab in Table Builder",
+      "From an update set record, through a Form Builder related link",
+      "From the Related Links section of a table record"
+    ],
+    "answer": [
+      0,
+      2,
+      4
+    ],
+    "explanation": "Form Builder has all the Form Designer and Form Layout options and more, and Form Designer is being prepared for future deprecation. You can open Form Builder from the Forms tab in Table Builder, from any form's context menu (Configure > Form Builder), from the Related Links of a table, and from UI Builder for a form component that has a table and view set.",
+    "whyWrong": {
+      "1": "Flow Designer automates processes. It has no action that opens Form Builder.",
+      "3": "Update sets track configuration changes so they can be moved between instances. They do not open Form Builder."
+    },
+    "refs": [
+      {
+        "title": "Accessing Form Builder",
+        "url": "https://www.servicenow.com/docs/r/application-development/form-builder-glide-family-release/access-form-builder.html"
+      },
+      {
+        "title": "Form designer",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/c_FormDesign.html"
+      }
+    ]
+  }
+]
