@@ -1,0 +1,436 @@
+[
+  {
+    "id": "1.4-001",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "An instance's company code (glide.appcreator.company.code) is acme. A developer creates a scoped application named Book Rooms with the default application ID, then adds a table called Conference Rooms. What is the table's name?",
+    "options": [
+      "u_conference_rooms",
+      "book_rooms_conference_rooms",
+      "x_acme_book_rooms_conference_rooms",
+      "acme_x_book_rooms_conference_rooms"
+    ],
+    "answer": [2],
+    "explanation": "Every scoped application gets a namespace identifier with three parts: the x_ prefix, the instance's company code (two to five characters) and the application ID. Here it is x_acme_book_rooms. The system adds this identifier to the front of the application's artifacts, so its tables start with x_acme_book_rooms_.",
+    "whyWrong": {
+      "0": "The u_ prefix is used for custom tables and fields created in the global scope.",
+      "1": "Scoped artifacts always carry the full namespace identifier, including the x_ prefix and the company code.",
+      "3": "The x_ prefix comes first, followed by the company code: x_<company code>_<application ID>."
+    },
+    "refs": [
+      {
+        "title": "Namespace identifier (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_NamespaceIdentifier.html"
+      },
+      {
+        "title": "Namespace identifier examples (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/r_ExampleNamespaceIdentifiers.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-002",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "With Book Rooms (scope x_acme_book_rooms) selected in the application picker, a developer adds a Theme field to u_marketing_event, a global table that allows other scopes to add fields. What is the new field's column name?",
+    "options": [
+      "x_acme_book_rooms_theme",
+      "u_theme",
+      "theme",
+      "u_marketing_event_theme"
+    ],
+    "answer": [0],
+    "explanation": "A field created in a different scope from its table carries the namespace identifier of the application that created it, so it becomes x_acme_book_rooms_theme. Scripts reach it as u_marketing_event.x_acme_book_rooms_theme. A field added in the same scope as its table gets no prefix of its own.",
+    "whyWrong": {
+      "1": "The u_ prefix is for custom fields created in the global scope, for example if the global Marketing Events app had added the field.",
+      "2": "A field gets a plain name only when it is in the same scope as its table, such as a Capacity field added to a Book Rooms table from Book Rooms.",
+      "3": "Field names are not prefixed with their table's name."
+    },
+    "refs": [
+      {
+        "title": "Namespace identifier examples (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/r_ExampleNamespaceIdentifiers.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-003",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A team renames its scoped application from Book Rooms to Workplace Booking on the Custom Application record. What happens to the application's scope, x_acme_book_rooms?",
+    "options": [
+      "It changes to x_acme_workplace_booking, and the existing tables are renamed to match",
+      "It changes for new artifacts only, while existing artifacts keep the old prefix",
+      "It can be edited on the record after the rename, provided that the tables hold no records",
+      "It stays x_acme_book_rooms, because the scope can only be changed by deleting the application and recreating it"
+    ],
+    "answer": [3],
+    "explanation": "The Scope field on the Custom Application record is read-only. Changing the Name does not change any value derived from it, such as Scope, Menu or User role. The namespace identifier also cannot be changed or removed from existing artifacts. To get a different scope, the application must be deleted and recreated.",
+    "whyWrong": {
+      "0": "Renaming never changes the scope, and the namespace identifier cannot be changed on existing artifacts.",
+      "1": "An application has one scope for all its artifacts. Renaming does not give new artifacts a different prefix.",
+      "2": "Scope is read-only whether or not the tables hold data."
+    },
+    "refs": [
+      {
+        "title": "Custom Application record form (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/application-record-field-descriptions.html"
+      },
+      {
+        "title": "Namespace identifier (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_NamespaceIdentifier.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-004",
+    "objective": "1.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about applications in the global scope are true? (Choose two.)",
+    "options": [
+      "They do not get a unique namespace identifier, so two global applications can have naming conflicts",
+      "They are protected from other global applications in the same way as scoped applications",
+      "Only ServiceNow can create applications in the global scope",
+      "They can be published to the application repository but not to the ServiceNow Store",
+      "Their custom tables start with the x_ prefix"
+    ],
+    "answer": [0, 3],
+    "explanation": "The global scope holds ServiceNow's own applications, custom applications built before scoping existed, and apps meant to be open to all other global apps. Global applications get no namespace identifier and bypass scope protections between each other. They can be published to the company application repository but not to the ServiceNow Store. The docs recommend scoped apps for new tables.",
+    "whyWrong": {
+      "1": "Global applications bypass scope protections: other global apps can read their records, run API requests and create configuration records on their tables.",
+      "2": "Developers with the sn_g_app_creator.app_creator role can also create global applications, and custom apps built before scoping existed are global too.",
+      "4": "Custom tables in the global scope use the u_ prefix. The x_ prefix belongs to scoped applications."
+    },
+    "refs": [
+      {
+        "title": "Global scope (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_GlobalScope.html"
+      },
+      {
+        "title": "Application scope (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ApplicationScope.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-005",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A scoped application creates a new table and leaves its application access settings at their defaults. A script in a different scoped application calls GlideRecord insert() on that table. What happens?",
+    "options": [
+      "The insert succeeds, because new tables are accessible from all application scopes",
+      "The insert is refused, because Can create is not selected by default and other scopes only get read access",
+      "The insert succeeds only if the user running the script has the admin role",
+      "The insert is refused, because new tables are accessible from this application scope only"
+    ],
+    "answer": [1],
+    "explanation": "By default, a new application table is accessible from all application scopes with Can read and web services access enabled. Can create, Can update and Can delete are disabled. Scripts in other scopes can therefore query the table but cannot insert, update or delete records until the table's owner selects the matching option. Each of those options requires Can read to be selected first.",
+    "whyWrong": {
+      "0": "Accessible from defaults to All application scopes, but on its own that grants only read access. Can create is off.",
+      "2": "Application access settings restrict applications, not users. A user's admin role does not bypass them.",
+      "3": "Accessible from defaults to All application scopes, which is why reads from other scopes succeed."
+    },
+    "refs": [
+      {
+        "title": "Default runtime access permissions (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_DefaultRuntimeAccessPermissions.html"
+      },
+      {
+        "title": "Table design and runtime settings (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/r_TableApplicationAccessFields.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-006",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer in the x_acme_audit scope wants to add a client script and a UI action to a table owned by the x_acme_assets application. The table does not appear in the Table field of either form. It is accessible from all application scopes, with Can read selected. Which other table setting must the owner enable?",
+    "options": [
+      "Can update",
+      "Allow access to this table via web services",
+      "Allow configuration",
+      "Can create"
+    ],
+    "answer": [2],
+    "explanation": "Creating configuration records (application files) such as client scripts, UI actions and new fields on another scope's table is design-time access. It needs three settings: Accessible from set to All application scopes, Can read, and Allow configuration. Allow configuration is off by default, and while it is off, the table is hidden from the Table field of those forms. Business rules and access controls need only All application scopes and Can read.",
+    "whyWrong": {
+      "0": "Can update is a runtime setting that lets scripts in other scopes change records. It does not allow configuration records.",
+      "1": "Web services access governs inbound web service calls, not which configuration records other scopes can create.",
+      "3": "Can create lets scripts in other scopes insert records at runtime. It does not allow configuration records."
+    },
+    "refs": [
+      {
+        "title": "Example allowing configuration records for a table (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ExampleGrantingAccessToConfigRecs.html"
+      },
+      {
+        "title": "Design-time access to application tables (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_DesignTimeAccessToAppTables.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-007",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A table in an HR scoped application holds sensitive case data. Which setting on the table stops scripts in every other application scope from accessing it?",
+    "options": [
+      "Accessible from: This application scope only",
+      "Runtime Access Tracking: Enforcing, on the HR application",
+      "Restrict Table Choices, on the HR application",
+      "Allow configuration cleared on the table"
+    ],
+    "answer": [0],
+    "explanation": "Accessible from decides whether other scopes can reach a table at all. With This application scope only, no other application scope can access it. The docs' deny-all example also clears Can read, Can create, Can update, Can delete and web services access. Those other options only take effect when the table is accessible from all application scopes.",
+    "whyWrong": {
+      "1": "Runtime Access Tracking is set on the calling application and governs its own scripts' access to other applications. It does not protect the HR table from other apps.",
+      "2": "Restrict Table Choices limits which tables the HR app's own developers can choose at design time. It does not protect the HR table.",
+      "3": "Allow configuration governs design-time configuration records. Clearing it does not stop scripts reading the data at runtime."
+    },
+    "refs": [
+      {
+        "title": "Define cross-scope access to an application resource (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/set-RCA-level.html"
+      },
+      {
+        "title": "Example denying all runtime access to a table (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ExampleDenyingAllRuntimeAccess.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-008",
+    "objective": "1.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A scoped table has Allow access to this table via web services selected. Which two statements are true? (Choose two.)",
+    "options": [
+      "Inbound REST calls to the table skip the table's access controls",
+      "The user making a web service call must still have permission to access the table",
+      "A web service call that the table's application access settings refuse fails with a 403 Forbidden error",
+      "The setting affects only GlideRecord calls from scripts in other application scopes"
+    ],
+    "answer": [1, 2],
+    "explanation": "Allow access to this table via web services lets users make inbound web service queries, such as REST or SOAP, to the table. The calling user still needs the correct permissions. Web service calls that violate the table's application access settings fail; a call to a protected table, for example, returns HTTP 403 Forbidden.",
+    "whyWrong": {
+      "0": "The option bypasses no security. The user making the query must still pass the table's access controls.",
+      "3": "Script API calls are governed by Can read, Can create, Can update and Can delete. This option is about web service calls."
+    },
+    "refs": [
+      {
+        "title": "Table design and runtime settings (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/r_TableApplicationAccessFields.html"
+      },
+      {
+        "title": "Runtime access to applications tables (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_RuntimeAccessToAppTables.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-009",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer sets Runtime Access Tracking to Enforcing on a scoped application. During development, a script in the app reads the global Incident table for the first time. What happens?",
+    "options": [
+      "The read runs and nothing is recorded, because Enforcing applies only after installation",
+      "The read runs, and a cross-scope privilege record is created with the status Allowed",
+      "The read is blocked permanently, and the developer must switch the application to None",
+      "A cross-scope privilege record is created with the status Requested, and the read is blocked until an admin changes the status to Allowed"
+    ],
+    "answer": [3],
+    "explanation": "Runtime Access Tracking has three options. None tracks nothing and requires no authorization. Tracking creates a cross-scope privilege record with the status Allowed and lets the call run. Enforcing creates the record with the status Requested and blocks the call until an administrator changes it to Allowed. In every case, the target table's own access settings must also allow the operation.",
+    "whyWrong": {
+      "0": "Enforcing tracks requests during development, which is when the privilege records are created.",
+      "1": "That describes Tracking. Enforcing creates new records with the status Requested.",
+      "2": "The block is not permanent. An administrator can change the record's status to Allowed."
+    },
+    "refs": [
+      {
+        "title": "Runtime access tracking (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_RuntimeAccessTracking.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-010",
+    "objective": "1.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about cross-scope privilege records are true? (Choose two.)",
+    "options": [
+      "Developers should run all of an application's script logic during testing, because after publication only runtime requests with a valid cross-scope privilege record are allowed",
+      "A cross-scope privilege record for a script include can grant read, write, create or delete operations",
+      "Cross-scope privilege records are created whenever a script accesses another application, even when Runtime Access Tracking is None",
+      "A cross-scope privilege cannot grant more than the target table allows: a delete privilege is refused if the table does not allow Can delete"
+    ],
+    "answer": [0, 3],
+    "explanation": "Each cross-scope privilege record (sys_scope_privilege) holds the source scope, target scope, target and operation, with the status Requested, Allowed or Denied. The system creates these records when Runtime Access Tracking is Tracking or Enforcing and a script accesses another application. After publication, only operations with a valid record run, so developers must exercise every code path during testing. A privilege is always limited by the target table's own application access settings.",
+    "whyWrong": {
+      "1": "Script includes and script objects support only the execute API operation. Read, write, create and delete apply to tables.",
+      "2": "With None, the system neither tracks nor authorizes requests, so no records are created."
+    },
+    "refs": [
+      {
+        "title": "Cross-scope privilege record (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_CrossScopePrivilegeRecord.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-011",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "An admin wants developers of a new scoped application to see only that application's tables when they build configuration records, plus the Incident Management tables. What should the admin configure on the application?",
+    "options": [
+      "Set Runtime Access Tracking to Enforcing and create cross-scope privilege records for Incident in advance",
+      "Select Restrict Table Choices and create an application design access record that targets Incident",
+      "Set Accessible from to This application scope only on the Incident table",
+      "Enable Application administration on the application"
+    ],
+    "answer": [1],
+    "explanation": "Restrict Table Choices limits design-time table choices to the application's own tables. Application design access records then give developers access to the tables of selected other applications, such as Incident. Once configuration records use those tables, the applications are listed as dependencies.",
+    "whyWrong": {
+      "0": "Runtime Access Tracking and cross-scope privileges govern scripts at runtime, not which tables developers can choose at design time.",
+      "2": "That changes Incident's own settings and blocks other scopes from using it. It does nothing to limit the new app's table choices.",
+      "3": "Application administration controls how users acquire the application's roles. It does not limit which tables developers can choose."
+    },
+    "refs": [
+      {
+        "title": "Application design and runtime settings (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/r_ApplicationDesignAndRuntimeSettings.html"
+      },
+      {
+        "title": "Application design access record (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ApplicationDesignAccessRecord.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-012",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "With the x_acme_fleet application selected in the application picker, a developer opens a business rule that belongs to the x_acme_hr application. What does the platform do?",
+    "options": [
+      "It opens the record for editing and moves it into the x_acme_fleet scope when it is saved",
+      "It refuses to open the record until the developer switches scope",
+      "It shows the record read-only, with a message that it belongs to another scope and an option to switch to that scope temporarily to edit it",
+      "It opens the record for editing and saves the change in x_acme_hr without any warning"
+    ],
+    "answer": [2],
+    "explanation": "The platform compares the scope selected in the application picker with the scope of the record. If they differ, it makes all fields read-only and shows a message that the record belongs to another scope. From the message, the developer can open the owning application or switch to it temporarily to edit. After saving or cancelling, the platform returns the developer to the scope they were in.",
+    "whyWrong": {
+      "0": "Editing never moves a record to another scope. An artifact keeps the scope it was created in.",
+      "1": "The record does open, but read-only.",
+      "3": "Edits are allowed only when the current scope matches the record's scope, so the platform warns and makes the form read-only."
+    },
+    "refs": [
+      {
+        "title": "Application context (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ApplicationContext.html"
+      },
+      {
+        "title": "Contextual development edit messages (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_WarningMessages.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-013",
+    "objective": "1.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A developer in the x_acme_audit scope creates configuration records on a table owned by the x_acme_assets application. The table is accessible from all scopes, with Can read and Allow configuration selected. Which two restrictions does the platform still enforce? (Choose two.)",
+    "options": [
+      "No business rules can be created on the table",
+      "A before business rule can only use Set field values actions; it cannot run a script or abort the database transaction",
+      "No new views can be created for the table",
+      "No new form sections can be created for the table",
+      "No table-level access controls can be created for the table"
+    ],
+    "answer": [1, 4],
+    "explanation": "When a configuration record's target table belongs to another scope, the platform enforces creation restrictions so that one app cannot make unwanted changes to another app's data. Before business rules are limited to Set field values actions, and async rules cannot use Query. Table-level access controls and calculated fields cannot be created at all. Existing views and form sections cannot be changed, though new ones can be added.",
+    "whyWrong": {
+      "0": "Business rules are allowed, with limits: async rules may run scripts, and before rules may set field values, on insert, update and delete.",
+      "2": "Views owned by another scope cannot be changed, but new views can be created.",
+      "3": "Form sections owned by another scope cannot be changed, but new sections can be created."
+    },
+    "refs": [
+      {
+        "title": "Creation restrictions across application scopes (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/r_CreationRestrsAcrossAppScopes.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-014",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer used to build apps in the legacy Studio and in Guided Application Creator. According to the current ServiceNow docs, which tool replaces both as the unified environment for building, configuring and deploying custom applications?",
+    "options": [
+      "ServiceNow Studio",
+      "App Engine Studio",
+      "Creator Studio",
+      "Workflow Studio"
+    ],
+    "answer": [0],
+    "explanation": "ServiceNow Studio is the unified development environment that replaces Guided Application Creator and the legacy Studio. Both legacy tools are deprecated as of the November 2024 release. Apps built in either one open in ServiceNow Studio with no extra configuration. The legacy Can edit application in Studio option on application records does not apply to ServiceNow Studio.",
+    "whyWrong": {
+      "1": "App Engine Studio is a separate guided, low-code tool for citizen developers, installed from the ServiceNow Store. It did not replace the legacy Studio.",
+      "2": "Creator Studio lets process owners build simple request-fulfillment apps without code. It is not the replacement for the legacy Studio.",
+      "3": "Workflow Studio is for building flows and other automation, not the overall app development environment."
+    },
+    "refs": [
+      {
+        "title": "ServiceNow Studio and legacy products (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/servicenow-studio-and-legacy-products.html"
+      },
+      {
+        "title": "ServiceNow Studio (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/servicenow-studio-landing.html"
+      }
+    ]
+  },
+  {
+    "id": "1.4-015",
+    "objective": "1.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer means to create a new script include for the x_acme_fleet application but forgets that the application picker is still set to Global. Which application does the new script include belong to?",
+    "options": [
+      "x_acme_fleet, because the platform detects which application the script refers to",
+      "Global, because new records are assigned to the application currently selected in the application picker",
+      "None, because the platform refuses to create records while Global is selected",
+      "Whichever application owns the update set that is currently selected"
+    ],
+    "answer": [1],
+    "explanation": "When developers create records, the platform automatically assigns them to the application currently selected in the application picker. Developers should check the picker before creating application files. In Next Experience, the picker icon shows a red ring when a scope other than Global is selected.",
+    "whyWrong": {
+      "0": "The platform does not inspect a script to choose its scope. It uses the current application.",
+      "2": "Global is a valid scope, and records can be created in it.",
+      "3": "Update sets capture changes, but a new record's application comes from the application picker."
+    },
+    "refs": [
+      {
+        "title": "Application context (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ApplicationContext.html"
+      },
+      {
+        "title": "Application picker (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ApplicationPicker.html"
+      }
+    ]
+  }
+]

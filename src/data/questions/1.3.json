@@ -1,0 +1,408 @@
+[
+  {
+    "id": "1.3-001",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer is adding a module to the Facilities application menu. When users click it, it must immediately show the Facilities requests where Active is true and Priority is 1. How should the module be configured?",
+    "options": [
+      "Link type List Filter, Table set to the requests table, and the conditions in the Filter field",
+      "Link type List of Records, Table set to the requests table, and the conditions in the Filter field",
+      "Link type Search Screen, Table set to the requests table, and the conditions in the Filter field",
+      "Link type URL (from Arguments), with an absolute https://<instance>.service-now.com/..._list.do?sysparm_query=... link in Arguments"
+    ],
+    "answer": [1],
+    "explanation": "List of Records displays the list view for the table in the Table field. The Filter field sets the list's default filter, so users land directly on the matching records. ServiceNow URL-encodes the Filter conditions and appends them to the module's URI as sysparm_query.",
+    "whyWrong": {
+      "0": "List Filter opens an empty list so users can build a filter before any records load. It does not show the records straight away.",
+      "2": "Search Screen shows a blank form for searching the table, with starts-with matching only. It does not show a filtered list.",
+      "3": "URL (from Arguments) can open a list, but the docs say never to use an absolute link to an instance. After the update set moves to production, the link still points at the development instance."
+    },
+    "refs": [
+      {
+        "title": "Create a module and Module link types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#r_ModuleLinkTypes"
+      }
+    ]
+  },
+  {
+    "id": "1.3-002",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "The Equipment application menu has twelve modules. The developer wants them grouped under two headings, Requests and Administration, which users can collapse or expand. What should the developer do?",
+    "options": [
+      "Create a second application menu named Administration and move half of the modules into it",
+      "Assign the menu to a different menu category so that its modules are styled in groups",
+      "Enter Requests or Administration in each module's Hint field",
+      "Add a module with Link type Separator for each heading, with the heading in Title, ordered ahead of the modules it groups"
+    ],
+    "answer": [3],
+    "explanation": "The Separator link type creates a division between modules. When it has a Title, that title becomes a section name that users can collapse or expand. Modules display by their Order relative to each other, so each separator's Order places it ahead of the modules it heads.",
+    "whyWrong": {
+      "0": "A second application menu splits the app in two in the navigator. It does not group modules under headings within one menu.",
+      "1": "A menu category only applies a CSS style to the application label, and menu categories are deprecated in Core UI. It does not group modules.",
+      "2": "Hint only sets the tooltip shown when a user points at a module, and module hints are deprecated in Core UI."
+    },
+    "refs": [
+      {
+        "title": "Create a module and Module link types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#r_ModuleLinkTypes"
+      },
+      {
+        "title": "Customize menu categories (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-user-interface/customize-menu-categories.html"
+      }
+    ]
+  },
+  {
+    "id": "1.3-003",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "The Facilities application menu is restricted to the x_acme_fac.manager role. Requesters have only the x_acme_fac.requester role. They must see the Submit Request module from that menu but none of its other modules. What should the developer configure?",
+    "options": [
+      "On the Submit Request module, set Roles to x_acme_fac.requester and select Override application menu roles",
+      "Add x_acme_fac.requester to the application menu's Roles field",
+      "Leave the Submit Request module's Roles field empty so that it is visible to everyone",
+      "Give the Submit Request module a lower Order than the other modules"
+    ],
+    "answer": [0],
+    "explanation": "Override application menu roles lets users access a module even if they cannot view the application menu that contains it. They must still meet the module's own role requirements. Setting the module's Roles to the requester role and selecting the override shows requesters only that module.",
+    "whyWrong": {
+      "1": "Requesters would then see the menu itself, along with every module that has no roles of its own.",
+      "2": "A module with an empty Roles field is visible only to users who can access its application menu, and requesters cannot.",
+      "3": "Order changes where the module appears, not who can see it."
+    },
+    "refs": [
+      {
+        "title": "Create a module and Module link types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#r_ModuleLinkTypes"
+      }
+    ]
+  },
+  {
+    "id": "1.3-004",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "An admin creates a new application menu named Fleet, selects Active and leaves Roles empty. After it is saved, Fleet does not appear in the application navigator for anyone. What is the most likely cause?",
+    "options": [
+      "An application menu with an empty Roles field is visible only to admins",
+      "The Order field is empty, so the menu has no position in the navigator",
+      "The menu has no modules yet",
+      "The Category field must be changed from Custom Applications before the menu is shown"
+    ],
+    "answer": [2],
+    "explanation": "Only application menus that contain modules appear in the application navigator. The next step after creating a menu is to add modules from its Modules related list. With Active selected and Roles empty, the menu is visible to all users once it has a module.",
+    "whyWrong": {
+      "0": "When Roles is empty, all users can view an active application menu.",
+      "1": "If Order is empty, the menu takes the default order of its menu category. It is still shown.",
+      "3": "Custom Applications is the default category, and the category only sets the menu's style."
+    },
+    "refs": [
+      {
+        "title": "Create an application menu (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#t_CreateAnApplicationMenu"
+      },
+      {
+        "title": "Enable or disable an application menu or module (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-user-interface/t_EnDisableAppMenuOrMod.html"
+      }
+    ]
+  },
+  {
+    "id": "1.3-005",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A module must open the service catalog home page in the catalog_default view. The application is built on a development instance and moved to production with update sets. Which configuration works on both instances?",
+    "options": [
+      "Link type URL (from Arguments), with Arguments set to https://acmedev.service-now.com/catalog_home.do?sysparm_view=catalog_default",
+      "Link type URL (from Arguments), with Arguments set to catalog_home.do?sysparm_view=catalog_default",
+      "Link type Documentation Link, with the catalog page address in Arguments",
+      "Link type Content Page, with catalog_home.do in the Filter field"
+    ],
+    "answer": [1],
+    "explanation": "URL (from Arguments) opens whatever URL the Arguments field defines. For internal pages, the docs require a relative link such as catalog_home.do?sysparm_view=catalog_default. A relative link resolves against whichever instance the user is on.",
+    "whyWrong": {
+      "0": "An absolute link still points at the development instance after the update set is applied in production.",
+      "2": "Documentation Link is for documentation pages and opens in a new tab or window. Internal pages use URL (from Arguments).",
+      "3": "Content Page shows the content page chosen in its Content page reference field. It does not take a URL in Filter."
+    },
+    "refs": [
+      {
+        "title": "Module link types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#r_ModuleLinkTypes"
+      }
+    ]
+  },
+  {
+    "id": "1.3-006",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "Service desk agents often log the same kind of laptop request. The developer wants a module that opens a new request form already filled in from a saved template. Which configuration achieves this?",
+    "options": [
+      "Link type Single Record on the requests table, with the template name in the Filter field",
+      "Link type List of Records on the requests table, with sysparm_view=template in Arguments",
+      "Link type New Record on the requests table, with the template applied through the Arguments field",
+      "Link type Search Screen on the requests table, with the template name in View name"
+    ],
+    "answer": [2],
+    "explanation": "New Record displays a form for creating a record in the table set in the Table field. Its Arguments field can apply a template, so the form opens already filled in. Its View name field can choose a form view.",
+    "whyWrong": {
+      "0": "Single Record displays a form for one existing record. A template name in Filter does not fill in a new record.",
+      "1": "List of Records shows a list, not a new-record form, and a view parameter does not apply a template.",
+      "3": "Search Screen opens a blank form for searching existing records. It does not create a record from a template."
+    },
+    "refs": [
+      {
+        "title": "Module link types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#r_ModuleLinkTypes"
+      }
+    ]
+  },
+  {
+    "id": "1.3-007",
+    "objective": "1.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "For which two module link types must the developer enter a value in the Arguments field for the module to work? (Choose two.)",
+    "options": [
+      "Script (from Arguments)",
+      "List of Records",
+      "Separator",
+      "URL (from Arguments)",
+      "List Filter"
+    ],
+    "answer": [0, 3],
+    "explanation": "Script (from Arguments) runs the script defined in Arguments, and URL (from Arguments) opens the URL defined in Arguments. The docs therefore require a value in Arguments for both. The other link types get what they need from the Table field or the Title, so Arguments is optional for them.",
+    "whyWrong": {
+      "1": "List of Records needs a table. Arguments is optional, for example to add extra query parameters.",
+      "2": "Separator needs only a Title to name its section. It opens nothing.",
+      "4": "List Filter needs a table, and optionally a default filter and a view. Arguments is not required."
+    },
+    "refs": [
+      {
+        "title": "Module link types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#r_ModuleLinkTypes"
+      }
+    ]
+  },
+  {
+    "id": "1.3-008",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer working in the x_acme_fleet scope creates a module with the List of Records link type. The Table field does not offer the global Incident table, only the Fleet tables. Why?",
+    "options": [
+      "The Incident table's Can read application access setting is cleared",
+      "List of Records modules can only show tables that extend Task",
+      "The developer lacks the itil role, which is needed to see the Incident table",
+      "The Table field lists only tables and database views in the same scope as the module"
+    ],
+    "answer": [3],
+    "explanation": "On the Module form, the Table field lists only the tables and database views that are in the same scope as the module. A module that must open another scope's list can use URL (from Arguments) with a relative link, such as incident_list.do.",
+    "whyWrong": {
+      "0": "Application access settings control scripts and web services from other scopes. They do not control which tables the Module form offers.",
+      "1": "List of Records works with any table in the module's scope, not only tables that extend Task.",
+      "2": "Creating modules requires the admin role. The table choices are filtered by scope, not by the itil role."
+    },
+    "refs": [
+      {
+        "title": "Create a module (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#t_CreateAModule"
+      }
+    ]
+  },
+  {
+    "id": "1.3-009",
+    "objective": "1.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about roles on application menus and modules are true? (Choose two.)",
+    "options": [
+      "A module's Roles field also restricts which records users can read in the table the module opens",
+      "A module with an empty Roles field is visible to every user who can access its application menu",
+      "An active application menu with an empty Roles field is visible to all users",
+      "A module with an empty Roles field is visible only to users with the admin role"
+    ],
+    "answer": [1, 2],
+    "explanation": "Roles on application menus and modules only control what appears in the application navigator. An active menu with no roles is visible to all users, and a module with no roles is visible to everyone who can access its menu. Access to the data itself is controlled separately, by Access Controls.",
+    "whyWrong": {
+      "0": "Module roles only control what the navigator shows. Access Controls enforce record access, and users without the role could still reach the data another way, such as by URL.",
+      "3": "An empty Roles field adds no restriction. The module is visible to everyone who can access its application menu."
+    },
+    "refs": [
+      {
+        "title": "Create an application menu and Create a module (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#t_CreateAModule"
+      },
+      {
+        "title": "Create a Next Experience Menu Application (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-user-interface/next-experience-create-menu-application.html"
+      }
+    ]
+  },
+  {
+    "id": "1.3-010",
+    "objective": "1.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "During a pilot, an admin must hide three modules of the Fleet application menu from the navigator without deleting them, so that they can be restored later. Which two approaches achieve this? (Choose two.)",
+    "options": [
+      "Set each module's Order to 0",
+      "Open the Fleet application menu and set Active to false for each module in its Modules related list",
+      "Clear the Hint field on each module",
+      "Select the three modules in the Modules related list and use the Change active state action",
+      "Change each module's Link type to Separator"
+    ],
+    "answer": [1, 3],
+    "explanation": "A module's Active field decides whether it appears in the application navigator. Active can be set for one module at a time, for example by double-clicking it in the Modules related list. It can also be set for several modules at once with the Change active state action. Setting Active back to true restores the modules.",
+    "whyWrong": {
+      "0": "Order only moves the modules to a different position. They stay visible.",
+      "2": "Hint is only a tooltip, so clearing it hides nothing.",
+      "4": "A Separator still appears in the navigator, as a section heading. The module would also stop opening its page."
+    },
+    "refs": [
+      {
+        "title": "Enable or disable an application menu or module (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-user-interface/t_EnDisableAppMenuOrMod.html"
+      }
+    ]
+  },
+  {
+    "id": "1.3-011",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A table holds millions of records. The developer wants a module that opens the table's list without loading any records, so that users first define their own filter. Which link type fits?",
+    "options": [
+      "List Filter",
+      "List of Records",
+      "Search Screen",
+      "New Record"
+    ],
+    "answer": [0],
+    "explanation": "List Filter displays an empty list view for the table in the Table field, so users can specify a filter without loading the list first. Its Filter field can supply a default filter, and View name can choose a view.",
+    "whyWrong": {
+      "1": "List of Records loads the list straight away, applying the module's Filter.",
+      "2": "Search Screen opens a blank form for searching the table, using starts-with matching only. It does not open the list view.",
+      "3": "New Record opens a form for creating a record, not a list."
+    },
+    "refs": [
+      {
+        "title": "Module link types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#r_ModuleLinkTypes"
+      }
+    ]
+  },
+  {
+    "id": "1.3-012",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "Managers want a module in the Facilities menu that runs the saved report Open Requests by Building each time they click it. Which link type should the developer use?",
+    "options": [
+      "List of Records on the requests table, with Filter set to the report's conditions",
+      "Run a Report",
+      "Timeline Page",
+      "Content Page"
+    ],
+    "answer": [1],
+    "explanation": "The Run a Report link type runs the saved report selected in the module's Report field. Users always see the current report definition.",
+    "whyWrong": {
+      "0": "List of Records shows a filtered list, not the saved report's chart. Its conditions would also need to be kept in step with the report by hand.",
+      "2": "Timeline Page displays the timeline page selected in the Timeline Page field, not a report.",
+      "3": "Content Page displays the content page selected in the Content page field, not a saved report."
+    },
+    "refs": [
+      {
+        "title": "Module link types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#r_ModuleLinkTypes"
+      }
+    ]
+  },
+  {
+    "id": "1.3-013",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer wants a custom application's modules shown under a different application menu. The developer also wants to change the role a user needs to access the application menu. Which fields set these for the whole application?",
+    "options": [
+      "The Scope and Application administration fields of the Custom Application record",
+      "The glide.ui.encode_module_uri system property",
+      "The Menu and User role fields of the Custom Application record",
+      "The Category field of the application menu"
+    ],
+    "answer": [2],
+    "explanation": "The Custom Application record's Menu field (Primary Menu section) selects the application menu where the app's modules appear. Its User role field (End user access section) sets the role needed to access the application menu. In ServiceNow Studio, these settings open from the app's App details page.",
+    "whyWrong": {
+      "0": "Scope is read-only after the app is created, and Application administration controls how users acquire the app's roles. Neither one selects the menu.",
+      "1": "glide.ui.encode_module_uri turns URL-encoding of module URIs on or off. It has nothing to do with menus or roles.",
+      "3": "Category only sets the menu's navigation style. It does not choose the menu or the role."
+    },
+    "refs": [
+      {
+        "title": "Custom Application record form (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/application-record-field-descriptions.html"
+      },
+      {
+        "title": "Modify an app's settings in ServiceNow Studio (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/modify-an-apps-settings-in-servicenow-studio.html"
+      }
+    ]
+  },
+  {
+    "id": "1.3-014",
+    "objective": "1.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "An admin needs to add a new module to an existing application menu in Core UI. Which two methods open the form to create it? (Choose two.)",
+    "options": [
+      "Navigate to System Definition > Application Menus, open the menu, and select New in its Modules related list",
+      "Navigate to System Definition > Menu Categories and add the module to the menu's category",
+      "Point to the application menu in the navigator, select its edit application (pencil) icon, then select New in the Modules related list",
+      "Open the table's dictionary entry and add the module on a Modules tab"
+    ],
+    "answer": [0, 2],
+    "explanation": "Modules are created from the Modules related list of an application menu record. The docs give two ways to open that record. One is from System Definition > Application Menus. The other is the edit application (pencil) icon next to the menu in the navigator.",
+    "whyWrong": {
+      "1": "Menu categories only apply CSS styles to application labels, and they are deprecated in Core UI. They do not hold modules.",
+      "3": "Dictionary entries define a table's columns. They have no Modules tab."
+    },
+    "refs": [
+      {
+        "title": "Create a module (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#t_CreateAModule"
+      }
+    ]
+  },
+  {
+    "id": "1.3-015",
+    "objective": "1.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "In the Fleet application menu, the module Create Vehicle Request appears below All Vehicle Requests, but it should appear first. The Fleet menu itself is in the right place in the navigator. What should the developer change?",
+    "options": [
+      "The Order field on the Fleet application menu",
+      "The title of Create Vehicle Request, so that it sorts alphabetically before All Vehicle Requests",
+      "The Hint field on Create Vehicle Request",
+      "The Order fields on the modules, so that Create Vehicle Request has a lower value than All Vehicle Requests"
+    ],
+    "answer": [3],
+    "explanation": "Each module's Order field sets where the module displays relative to the other modules in its menu, with lower values shown first. The application menu's own Order field positions the whole menu among the other menus in the navigator.",
+    "whyWrong": {
+      "0": "The menu's Order moves the whole Fleet menu among the other menus. It does not reorder the modules inside it.",
+      "1": "Modules are positioned by their Order values, so renaming one does not move it.",
+      "2": "Hint only sets a tooltip."
+    },
+    "refs": [
+      {
+        "title": "Create an application menu and Create a module (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/automated-test-framework-atf/test-steps-app-navigator-category.html#t_CreateAModule"
+      }
+    ]
+  }
+]
