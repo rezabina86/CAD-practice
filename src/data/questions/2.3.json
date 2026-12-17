@@ -1,0 +1,353 @@
+[
+  {
+    "id": "2.3-001",
+    "objective": "2.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer writes an onChange client script on the Configuration item field. It makes a GlideAjax call to look up the CI's support group. Users report that the server call also runs every time they open an existing incident, even though nobody changed the field. What should the developer add to the script?",
+    "options": [
+      "Change the script type to onSubmit so it runs only when the form is saved",
+      "At the start of the function, return when isLoading is true",
+      "Set the Condition field on the client script record so the script skips form loads",
+      "At the start of the function, return when isTemplate is true"
+    ],
+    "answer": [1],
+    "explanation": "An onChange client script also runs when the form first loads, and its isLoading parameter is true in that case. The client script guidelines say to put an isLoading check at the start of any onChange script that doesn't need to run on load. This avoids a server lookup every time the form opens.",
+    "whyWrong": {
+      "0": "An onSubmit script runs only when the form is submitted, so it would no longer react when the user changes the Configuration item.",
+      "2": "Client scripts have no Condition field. onLoad and onChange scripts run in full every time, so any check has to be in the script.",
+      "3": "isTemplate is true only when a template is being applied. It doesn't tell you that the form is loading."
+    },
+    "refs": [
+      {
+        "title": "General guidelines for client script design and processing",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/client-script-best-practices.html"
+      },
+      {
+        "title": "Client scripts",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/client-scripts.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-002",
+    "objective": "2.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "On a custom Travel Request form, a client script must stop the record from being saved when the Return date is earlier than the Departure date, and show the user why. The developer writes an onSubmit client script that checks the two dates and shows a field message. How does the script stop the save?",
+    "options": [
+      "Call g_form.setAbortAction(true)",
+      "Call current.setAbortAction(true)",
+      "Return false from the onSubmit() function",
+      "Call g_form.clearValue('u_return_date')"
+    ],
+    "answer": [2],
+    "explanation": "An onSubmit client script runs when the form is submitted and can cancel the submission by returning false. Validating in the browser this way tells the user about the problem before anything is sent to the server.",
+    "whyWrong": {
+      "0": "GlideForm has no setAbortAction() method. setAbortAction() belongs to the server-side GlideRecord API.",
+      "1": "current is a server-side object used in business rules. It doesn't exist in a client script running in the browser.",
+      "3": "Clearing the field only empties it. The form is still submitted, unless the field is mandatory or another check stops it."
+    },
+    "refs": [
+      {
+        "title": "Client scripts",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/client-scripts.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-003",
+    "objective": "2.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A table's form validates the Cost field with a client script. Users can still enter invalid costs by editing the field directly in the list view. The developer wants client-side validation of list edits too. Which solution works?",
+    "options": [
+      "An onChange client script on the Cost field that returns early when isLoading is true",
+      "An onCellEdit client script on the Cost field that calls callback(false) when the new value is invalid",
+      "An onSubmit client script that returns false when the Cost value is invalid",
+      "An onLoad client script that calls g_form.setReadOnly('cost', true) when the list loads"
+    ],
+    "answer": [1],
+    "explanation": "Client scripts apply only to forms and search pages, with one exception: onCellEdit scripts run when the list editor changes a cell. An onCellEdit script gets sysIDs, table, oldValues, newValue and callback. Calling callback(false) stops any further scripts and leaves the change uncommitted.",
+    "whyWrong": {
+      "0": "onChange scripts run on forms, not in the list editor, so they never see list edits.",
+      "2": "onSubmit scripts run when a form is submitted. Saving a list cell doesn't trigger them.",
+      "3": "onLoad scripts and g_form work on forms. They don't run when a list is displayed."
+    },
+    "refs": [
+      {
+        "title": "Client scripts",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/client-scripts.html"
+      },
+      {
+        "title": "General guidelines for client script design and processing",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/client-script-best-practices.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-004",
+    "objective": "2.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "When a Project record form opens, an onLoad client script must show a warning if the project has more than five open child tasks. That count isn't a field on the Project table, and it only needs to be correct as of the moment the form loads. Which approach is the most efficient?",
+    "options": [
+      "An onLoad client script that sends a GlideAjax request to a client-callable Script Include to count the tasks",
+      "Add a calculated field for the count to the table, put it on the form and hide it with a UI policy",
+      "A display business rule that stores the count in g_scratchpad, read by the onLoad client script",
+      "A before query business rule that counts the tasks and stores the result in g_scratchpad"
+    ],
+    "answer": [2],
+    "explanation": "A display business rule runs after the record is read and before the form is sent to the browser. Anything it puts in g_scratchpad arrives with the form, so the client script doesn't need another server call. The guidelines recommend this when you know before the form loads what data the client will need. Use GlideAjax only when the data has to be fetched on demand later.",
+    "whyWrong": {
+      "0": "This works, but it makes an extra round trip after the form loads. When the data is known at load time, g_scratchpad avoids that call.",
+      "1": "The guidelines name a hidden field on the form as the slower option: quick to set up but slower to run, and here it would also add a column to the table.",
+      "3": "g_scratchpad is available in display business rules only. Query business rules run when the table is queried and don't send data to the form."
+    },
+    "refs": [
+      {
+        "title": "Display business rules",
+        "url": "https://www.servicenow.com/docs/r/api-reference/business-rules-classic/c_ScriptingWithDisplayBusinessRules.html"
+      },
+      {
+        "title": "General guidelines for client script design and processing",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/client-script-best-practices.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-005",
+    "objective": "2.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A client script runs:\n\nvar ga = new GlideAjax('PriceUtils');\nga.addParam('sysparm_name', 'getDiscount');\nga.getXMLAnswer(showDiscount);\n\nThe client script and the Script Include are in the same application, but the call never reaches the server code. Which two things must be true of the PriceUtils Script Include for this call to work? (Choose two.)",
+    "options": [
+      "The method is named _getDiscount so that the platform exposes it to the client",
+      "The Glide AJAX enabled (Client callable) option is selected",
+      "The script overrides initialize() to read the sysparm_name parameter",
+      "The class extends AbstractAjaxProcessor",
+      "Accessible from is set to All application scopes"
+    ],
+    "answer": [1, 3],
+    "explanation": "GlideAjax runs a method in a Script Include that has Glide AJAX enabled (Client callable) selected and that extends AbstractAjaxProcessor. The Script Include's name must match its class, and sysparm_name tells it which method to run. The method reads other parameters with this.getParameter().",
+    "whyWrong": {
+      "0": "It's the other way round: methods whose names start with an underscore are private and can't be called from the client.",
+      "2": "The docs advise against overriding AbstractAjaxProcessor methods, including initialize(). The processor already handles sysparm_name.",
+      "4": "Accessible from controls whether other application scopes can use the Script Include. A client script in the same scope doesn't need it."
+    },
+    "refs": [
+      {
+        "title": "AJAX scripts",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/p_AJAX.html"
+      },
+      {
+        "title": "Script includes",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_ScriptIncludes.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-006",
+    "objective": "2.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A client script in a scoped application contains:\n\nvar ga = new GlideAjax('x_acme_app.RateUtils');\nga.addParam('sysparm_name', 'getRate');\nga.getXMLWait();\ng_form.setValue('u_rate', ga.getAnswer());\n\nWhat should the developer change?",
+    "options": [
+      "Call getXMLAnswer() with a callback function and set the field inside the callback",
+      "Keep getXMLWait() but replace getAnswer() with getXML()",
+      "Add ga.addParam('sysparm_wait', 'true') before calling getXMLWait()",
+      "Nothing. A synchronous call is the recommended pattern because it guarantees the order of execution"
+    ],
+    "answer": [0],
+    "explanation": "getXMLWait() isn't available in scoped applications. Even where it is available, it's not recommended, because it locks the browser until the server responds. Use the asynchronous getXML() or getXMLAnswer() with a callback, and put any code that needs the server's answer inside that callback.",
+    "whyWrong": {
+      "1": "getXML() sends an asynchronous request and passes the response to a callback. It doesn't return the answer, and getXMLWait() is still unavailable in a scoped app.",
+      "2": "sysparm_wait isn't a GlideAjax parameter. Nothing makes getXMLWait() available in a scoped application.",
+      "3": "The docs recommend asynchronous calls. getXMLWait() makes the application seem unresponsive, and it isn't available in scoped apps anyway."
+    },
+    "refs": [
+      {
+        "title": "AJAX scripts",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/p_AJAX.html"
+      },
+      {
+        "title": "GlideAjax - Client",
+        "url": "https://www.servicenow.com/docs/r/api-reference/c_GlideAjaxAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-007",
+    "objective": "2.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "An onLoad client script shows an informational message only to fulfillers:\n\nif (g_user.hasRole('itil')) {\n  g_form.addInfoMessage('Remember to update the work notes.');\n}\n\nAn administrator who doesn't have the itil role opens the form and still sees the message. Why?",
+    "options": [
+      "g_user caches the roles from the user's previous session until the browser cache is cleared",
+      "hasRole() includes default roles such as snc_internal unless its second argument is false",
+      "g_user is only reliable in UI policy scripts, so in a client script the condition is always true",
+      "hasRole() also returns true for users with the admin role. To exclude admins, use hasRoleExactly('itil')"
+    ],
+    "answer": [3],
+    "explanation": "The client-side GlideUser method hasRole() returns true if the user has the given role or the admin role. hasRoleExactly() checks only for the given role. g_user reads the role information already in the browser session, so neither method makes a server call.",
+    "whyWrong": {
+      "0": "GlideUser reads the current session's user information. It doesn't keep roles from an earlier session.",
+      "1": "The includeDefaults argument already defaults to false, and itil isn't a default role, so it doesn't explain the result.",
+      "2": "g_user is available in client scripts as well as UI policies and client-side UI actions, and it works the same in each."
+    },
+    "refs": [
+      {
+        "title": "GlideUser - Client",
+        "url": "https://www.servicenow.com/docs/r/api-reference/c_GlideUserAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-008",
+    "objective": "2.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A form has both client scripts and UI policies that act on the same fields. Which two statements about how they behave are correct? (Choose two.)",
+    "options": [
+      "UI policies apply after client scripts, so a UI policy action can override a change made by a client script",
+      "UI policy conditions are re-evaluated when a field is changed by a UI action or by the list editor",
+      "When two UI policies conflict, the policy with the higher Order value is the one that executes",
+      "Client scripts run in order from the highest Order value to the lowest",
+      "UI policies also apply when the same fields are edited in a list"
+    ],
+    "answer": [0, 2],
+    "explanation": "UI policies apply after client scripts. UI policies run from the lowest Order value to the highest, and when two conflict, the one with the higher Order executes. Where possible, prefer a UI policy over a client script to make a field mandatory, read-only or visible: it needs no code and its Order field controls the sequence.",
+    "whyWrong": {
+      "1": "UI policy conditions are rechecked only when a user changes a field on the form by hand. Changes from a UI action, a context menu action or the list editor aren't evaluated.",
+      "3": "Client scripts run from the lowest Order value to the highest, so the lower number runs first.",
+      "4": "UI policies and client scripts apply to forms only, apart from onCellEdit client scripts. List edits need another control, such as a data policy or an ACL."
+    },
+    "refs": [
+      {
+        "title": "General guidelines for client script design and processing",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/client-script-best-practices.html"
+      },
+      {
+        "title": "Using UI policies",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/t_CreateAUIPolicy.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-009",
+    "objective": "2.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A Close button UI action (Action name: close_change) has Client selected and Onclick set to validateClose(). In one click, validateClose() must check fields in the browser and then run the server-side part of the same UI action's script, which is guarded by:\n\nif (typeof window == 'undefined') serverClose();\n\nWhich call at the end of validateClose() makes the server-side part run?",
+    "options": [
+      "current.update();",
+      "new GlideAjax('close_change').getXML();",
+      "gsftSubmit(null, g_form.getFormElement(), 'close_change');",
+      "action.setRedirectURL(current);"
+    ],
+    "answer": [2],
+    "explanation": "gsftSubmit() submits the form as if the user had clicked the UI action named in its third argument (the Action name). It checks mandatory fields and runs onSubmit client scripts first. On the server, window is undefined, so the guarded server-side function runs and the record is updated. The user doesn't have to click twice.",
+    "whyWrong": {
+      "0": "current is a server-side object. It doesn't exist in the browser where validateClose() runs.",
+      "1": "GlideAjax calls a client-callable Script Include. It can't run a UI action's server-side script.",
+      "3": "action.setRedirectURL() is used in server-side UI action code to redirect after the action. It doesn't submit the form from the browser."
+    },
+    "refs": [
+      {
+        "title": "Client-side script use cases",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/useful-client-side-scripts.html"
+      },
+      {
+        "title": "Create a UI action",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/t_EditingAUIAction.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-010",
+    "objective": "2.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "An onChange client script already has the sys_id of the user to assign and calls:\n\ng_form.setValue('assigned_to', userSysId);\n\nThe client script guidelines recommend also passing the user's name as a third argument. Why?",
+    "options": [
+      "Without the display value, the browser makes a synchronous call to the server to fetch it, which slows the form",
+      "Without the display value, the field shows the new value but it isn't saved when the form is submitted",
+      "The third argument marks the field as changed so that other onChange scripts on Assigned to run",
+      "setValue() throws an error on reference fields unless a display value is passed"
+    ],
+    "answer": [0],
+    "explanation": "If you call setValue() on a reference field without a display value, the instance makes a synchronous call to the server to get the display value for that sys_id. Passing the display value as the third parameter avoids that extra round trip. The parameter is optional, but the client script guidelines recommend it for performance.",
+    "whyWrong": {
+      "1": "The value is set and saved either way. The display value only saves a server call.",
+      "2": "The third parameter is the field's display value. It doesn't control which onChange scripts run.",
+      "3": "The display value parameter is optional, and setValue() works on a reference field without it, at the cost of a server call."
+    },
+    "refs": [
+      {
+        "title": "General guidelines for client script design and processing",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/client-script-best-practices.html"
+      },
+      {
+        "title": "GlideForm (g_form) - Client",
+        "url": "https://www.servicenow.com/docs/r/api-reference/c_GlideFormAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-011",
+    "objective": "2.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "In the Core UI, the Urgency field on a custom form keeps changing value and becoming read-only, and the developer can't tell whether a client script, a UI policy, an ACL or a business rule is responsible. Which tool records every action taken on that one field and names the script or rule behind each change?",
+    "options": [
+      "Script Debugger",
+      "Debug Business Rule (Details)",
+      "Scripts - Background with gs.info() statements",
+      "Field Watcher"
+    ],
+    "answer": [3],
+    "explanation": "Field Watcher tracks a single form field. It logs default values, ACL and data policy effects, UI policy changes, and value changes made by client scripts, business rules, UI actions and engines. Each entry gives the type and name of the record that made the change, with blue text for client-side activity and orange for server-side. Start it by right-clicking the field label and choosing Watch.",
+    "whyWrong": {
+      "0": "The Script Debugger steps through server-side scripts at breakpoints. It doesn't trace client scripts or UI policies acting on a field.",
+      "1": "Debug Business Rule (Details) shows only business rule results, so it would miss client scripts, UI policies and ACLs.",
+      "2": "Scripts - Background runs arbitrary server-side code. It doesn't record what happens to a field on a form."
+    },
+    "refs": [
+      {
+        "title": "Watching fields",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_FieldWatcher.html"
+      }
+    ]
+  },
+  {
+    "id": "2.3-012",
+    "objective": "2.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A developer needs to find out why an onChange client script misbehaves on a form in the Core UI. Which two debugging approaches apply to this client-side script? (Choose two.)",
+    "options": [
+      "Set a breakpoint on the client script line in the Script Debugger",
+      "Add gs.info() calls to the client script and check the System Log",
+      "Add jslog() calls and read the output in the JavaScript Log",
+      "Paste the client script into Scripts - Background and run it",
+      "Use the browser's developer tools to inspect the script"
+    ],
+    "answer": [2, 4],
+    "explanation": "Client scripts run in the browser. jslog() writes to the JavaScript Log in the JavaScript debug window, which an admin opens from the Developer settings in the Core UI. That log also shows which client scripts ran and how long they took. The docs also point to the browser's own developer tools for client-side debugging.",
+    "whyWrong": {
+      "0": "The Script Debugger debugs server-side JavaScript only. For client-side scripts, the docs point to the browser's developer tools.",
+      "1": "gs (GlideSystem) is a server-side API and isn't available in a client script running in the browser.",
+      "3": "Scripts - Background runs JavaScript on the server, where g_form and the browser form don't exist."
+    },
+    "refs": [
+      {
+        "title": "Writing to the debug log",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_WritingToTheDebugLog.html"
+      },
+      {
+        "title": "Debugging scripts",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/script-debug-overview.html"
+      }
+    ]
+  }
+]

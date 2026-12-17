@@ -1,0 +1,361 @@
+[
+  {
+    "id": "2.4-001",
+    "objective": "2.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "Every time a Work Order record is inserted or updated, a developer must calculate its Total cost from the Labor cost and Parts cost fields of that same record and store it in Total cost. Which business rule design fits best?",
+    "options": [
+      "An after business rule that sets current.u_total_cost and then calls current.update()",
+      "A before business rule that sets current.u_total_cost",
+      "An async business rule that sets current.u_total_cost",
+      "A display business rule that sets current.u_total_cost"
+    ],
+    "answer": [1],
+    "explanation": "Before business rules run after the user submits the form but before the record is written to the database. Changes they make to current are saved automatically once all before rules finish. That makes them the right place to set or validate values on the record being saved, with no extra database operation.",
+    "whyWrong": {
+      "0": "Calling current.update() in a business rule causes an extra database operation and can make business rules run recursively. The docs say current.update() is never necessary in a business rule.",
+      "2": "Async rules run later as a scheduled job after the record is saved, so setting current there doesn't change the saved record without another update.",
+      "3": "Display business rules run when a form is opened. Changes they make to current are temporary and aren't saved to the database."
+    },
+    "refs": [
+      {
+        "title": "Classic Business rules",
+        "url": "https://www.servicenow.com/docs/r/api-reference/business-rules-classic/c_BusinessRules.html"
+      },
+      {
+        "title": "Business rules and script includes",
+        "url": "https://www.servicenow.com/docs/r/application-development/business-rules-and-script-includes.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-002",
+    "objective": "2.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "When a parent Project record is updated to Closed, all its open Project Task records must be closed too. The user who closes the project expects to see the tasks closed as soon as the save finishes. Which business rule fits best?",
+    "options": [
+      "An async business rule on Project that closes the tasks in a scheduled job",
+      "A display business rule on Project Task that sets the state to Closed when a task is opened",
+      "A before query business rule on Project that closes the tasks",
+      "An after update business rule on Project that queries the child tasks with GlideRecord and updates them"
+    ],
+    "answer": [3],
+    "explanation": "After business rules run synchronously once the database operation has finished. They're the recommended place to update records related to the current one, such as cascading a value from a parent to its children. Because they run within the same transaction, the user sees the result right after saving.",
+    "whyWrong": {
+      "0": "Async rules suit work whose result the user doesn't need right away. The tasks might still be open when the user looks.",
+      "1": "Display rules change values only for that one form view, and those changes are never saved. They don't update the tasks in the database.",
+      "2": "Query business rules run when the table is queried, typically to restrict which records are returned. They aren't the place to update related records."
+    },
+    "refs": [
+      {
+        "title": "Business rules and script includes",
+        "url": "https://www.servicenow.com/docs/r/application-development/business-rules-and-script-includes.html"
+      },
+      {
+        "title": "Classic Business rules",
+        "url": "https://www.servicenow.com/docs/r/api-reference/business-rules-classic/c_BusinessRules.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-003",
+    "objective": "2.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "When an Expense Report is approved, the application must send its data to a slow external payroll service, which can take up to 20 seconds to respond. The approver shouldn't have to wait for that call when saving. Which business rule type should run the integration?",
+    "options": [
+      "Before",
+      "After",
+      "Async",
+      "Display"
+    ],
+    "answer": [2],
+    "explanation": "Async business rules run after the database operation, as a separate scheduled job. The user's transaction finishes without waiting, so they suit long-running work such as calls to external systems, when the user doesn't need the result straight away. The trade-off is that previous isn't available in an async rule.",
+    "whyWrong": {
+      "0": "A before rule runs inside the save, before the database write, so the approver would wait the full 20 seconds.",
+      "1": "An after rule runs synchronously in the same transaction, so the approver would still wait for the external call.",
+      "3": "Display rules run when a form is opened, not when the record is approved and saved."
+    },
+    "refs": [
+      {
+        "title": "Business rules and script includes",
+        "url": "https://www.servicenow.com/docs/r/application-development/business-rules-and-script-includes.html"
+      },
+      {
+        "title": "Classic Business rules",
+        "url": "https://www.servicenow.com/docs/r/api-reference/business-rules-classic/c_BusinessRules.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-004",
+    "objective": "2.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "An async business rule on the Incident table has this script:\n\nif (current.state.changesTo(6)) {\n  // notify the external monitoring system\n}\n\nThe block never runs, even when an incident is resolved (state 6). What is the cause, and what is the documented fix?",
+    "options": [
+      "Async rules don't have access to the previous version of the record, so changesTo() doesn't work in their script. Put the state condition in the rule's condition builder or Condition field instead",
+      "changesTo() is a client-side method. Use g_form.getValue('state') == 6 in the script instead",
+      "changesTo() works only after the record is saved. Call current.update() before the if statement",
+      "Async rules can't read field values from current. Query the incident again with GlideRecord before testing the state"
+    ],
+    "answer": [0],
+    "explanation": "Async business rules have no previous record, so changes(), changesTo() and changesFrom() don't work in an async rule's script. The condition builder and the advanced Condition field still support these methods, so move the check there. If the condition must be checked again just before the async rule runs, set the glide.businessrule.async_condition_check property to true.",
+    "whyWrong": {
+      "1": "changesTo() is a server-side GlideElement method. g_form is a client-side API and isn't available in business rules.",
+      "2": "current.update() inside a business rule triggers another database operation and can cause recursion. It wouldn't restore the previous values either.",
+      "3": "current is available in async rules. What's missing is previous, which changesTo() needs."
+    },
+    "refs": [
+      {
+        "title": "Classic Business rules",
+        "url": "https://www.servicenow.com/docs/r/api-reference/business-rules-classic/c_BusinessRules.html"
+      },
+      {
+        "title": "Create a business rule",
+        "url": "https://www.servicenow.com/docs/r/api-reference/business-rules-classic/t_CreatingABusinessRule.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-005",
+    "objective": "2.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about the predefined current and previous objects in business rules are correct? (Choose two.)",
+    "options": [
+      "previous is available in async business rules, so they can compare old and new values",
+      "previous is available on update and delete operations",
+      "current is never null in a business rule, so scripts don't need a null check",
+      "If a record is updated several times in one execution context, previous is refreshed after each update",
+      "In a before business rule, changes made to current are saved automatically after all before rules finish"
+    ],
+    "answer": [1, 4],
+    "explanation": "current holds the state of the record being processed. previous holds its state before the first update or delete in the execution context, and it's available only on update and delete operations, never in async rules. Changes to current in a before rule are saved automatically once all before rules have finished, so a before rule never needs current.update().",
+    "whyWrong": {
+      "0": "previous isn't available in async business rules, because they run separately, after the original transaction.",
+      "2": "The docs warn that current or previous can be null in some cases. They recommend a null check such as if (current == null) return; before using them.",
+      "3": "previous keeps the record's state from before the first update or delete in the execution context, even if there are later updates."
+    },
+    "refs": [
+      {
+        "title": "Global variables in business rules",
+        "url": "https://www.servicenow.com/docs/r/api-reference/business-rules-classic/c_UsingPredefinedGlobalVariables.html"
+      },
+      {
+        "title": "Classic Business rules",
+        "url": "https://www.servicenow.com/docs/r/api-reference/business-rules-classic/c_BusinessRules.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-006",
+    "objective": "2.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A before insert business rule on a custom Purchase Request table must stop the record from being created when Amount is over 10,000 and tell the user why. Which script does this?",
+    "options": [
+      "if (current.u_amount > 10000) {\n  gs.addErrorMessage('Requests over 10,000 need a different process.');\n  current.setAbortAction(true);\n}",
+      "if (current.u_amount > 10000) {\n  gs.addErrorMessage('Requests over 10,000 need a different process.');\n  return false;\n}",
+      "if (current.u_amount > 10000) {\n  gs.addErrorMessage('Requests over 10,000 need a different process.');\n  current.deleteRecord();\n}",
+      "if (current.u_amount > 10000) {\n  g_form.addErrorMessage('Requests over 10,000 need a different process.');\n  current.setWorkflow(false);\n}"
+    ],
+    "answer": [0],
+    "explanation": "In a before business rule, current.setAbortAction(true) flags the coming insert, update or delete to be aborted, so the record isn't written. The rule's script carries on after the call, and later business rules still run; only the database action is stopped. gs.addErrorMessage() shows the reason to the user. The same can be done without code using the Abort action and Add message options.",
+    "whyWrong": {
+      "1": "Returning false is how an onSubmit client script cancels a submission. A business rule's return value doesn't stop the database operation.",
+      "2": "In a before insert rule the record isn't in the database yet, so there's nothing to delete, and the insert would still happen.",
+      "3": "g_form is a client-side API that doesn't exist in business rules. setWorkflow(false) turns off business rules and engines for later operations; it doesn't abort this insert."
+    },
+    "refs": [
+      {
+        "title": "GlideRecord - Scoped",
+        "url": "https://www.servicenow.com/docs/r/api-reference/server-api-reference/c_GlideRecordScopedAPI.html"
+      },
+      {
+        "title": "Create a business rule",
+        "url": "https://www.servicenow.com/docs/r/api-reference/business-rules-classic/t_CreatingABusinessRule.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-007",
+    "objective": "2.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A server-side script must set the u_escalated flag to true on every active incident with priority 1. Which script does this correctly?",
+    "options": [
+      "var gr = new GlideRecord('incident');\ngr.addQuery('active', true);\ngr.addQuery('priority', 1);\ngr.query();\nwhile (gr.next()) {\n  gr.setValue('u_escalated', true);\n}",
+      "var gr = new GlideRecord('incident');\ngr.addQuery('active', true);\ngr.addQuery('priority', 1);\ngr.query();\nif (gr.next()) {\n  gr.setValue('u_escalated', true);\n  gr.update();\n}",
+      "var gr = new GlideRecord('incident');\ngr.addQuery('active', true);\ngr.addQuery('priority', 1);\ngr.query();\nwhile (gr.next()) {\n  gr.setValue('u_escalated', true);\n  gr.update();\n}",
+      "var gr = new GlideRecord('incident');\nif (gr.get('priority', 1)) {\n  gr.setValue('u_escalated', true);\n  gr.update();\n}"
+    ],
+    "answer": [2],
+    "explanation": "Several addQuery() calls are combined with AND. query() sends the query to the database, and each next() call in a while loop loads the next matching record, so update() saves every one. Test queries on a sub-production instance first: an invalid query condition is dropped, so the query can return every record in the table.",
+    "whyWrong": {
+      "0": "setValue() changes the field only on the GlideRecord object in memory. Without update(), nothing is saved to the database.",
+      "1": "if (gr.next()) moves to the first matching record only, so just one incident is updated.",
+      "3": "get() with two parameters finds the first record whose priority is 1, active or not, and updates only that one."
+    },
+    "refs": [
+      {
+        "title": "GlideRecord - Scoped",
+        "url": "https://www.servicenow.com/docs/r/api-reference/server-api-reference/c_GlideRecordScopedAPI.html"
+      },
+      {
+        "title": "Querying tables",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_UsingGlideRecordToQueryTables.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-008",
+    "objective": "2.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A scheduled report script needs only the number of active incidents in each category. It doesn't need the incident records themselves. Which approach does the API reference recommend?",
+    "options": [
+      "A GlideRecord query for each category, reading getRowCount() after query()",
+      "A GlideAggregate with addAggregate('SUM', 'category'), then getAggregate('SUM', 'category') for each row",
+      "A GlideRecord query for each category with setLimit(1), counting the loop iterations",
+      "A GlideAggregate with addQuery('active', true) and addAggregate('COUNT', 'category'), then getAggregate('COUNT', 'category') for each row"
+    ],
+    "answer": [3],
+    "explanation": "GlideAggregate extends GlideRecord and runs aggregate queries (COUNT, SUM, AVG, MIN, MAX and others) in the database. addAggregate('COUNT', 'category') groups the results by category, and getAggregate('COUNT', 'category') reads the count for each group as you loop with next(). When you need only a count, the GlideRecord reference recommends GlideAggregate over getRowCount().",
+    "whyWrong": {
+      "0": "getRowCount() works, but GlideRecord brings back the matching records too. When only the count is needed, GlideAggregate is more efficient.",
+      "1": "SUM totals the values of a numeric field. It doesn't count records, so it can't give the number of incidents in each category.",
+      "2": "setLimit(1) fetches at most one record, so counting loop iterations gives 0 or 1, not the number of incidents."
+    },
+    "refs": [
+      {
+        "title": "GlideAggregate - Scoped",
+        "url": "https://www.servicenow.com/docs/r/api-reference/server-api-reference/c_GlideAggregateScopedAPI.html"
+      },
+      {
+        "title": "GlideRecord - Scoped",
+        "url": "https://www.servicenow.com/docs/r/api-reference/server-api-reference/c_GlideRecordScopedAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-009",
+    "objective": "2.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer is writing a Script Include in a scoped application. After an import finishes, it must write an informational message with the number of rows processed to the system log. Which call should it use?",
+    "options": [
+      "gs.log('Import finished: ' + count + ' rows', 'x_acme_import');",
+      "gs.info('Import finished: {0} rows', count);",
+      "jslog('Import finished: ' + count + ' rows');",
+      "gs.addInfoMessage('Import finished: ' + count + ' rows');"
+    ],
+    "answer": [1],
+    "explanation": "The scoped GlideSystem API writes to the system log with gs.info(), gs.warn(), gs.error() and gs.debug(). Each takes a message with {0}-style placeholders and up to five values. gs.log() belongs to the global GlideSystem API only, so scoped scripts use gs.info() and its siblings.",
+    "whyWrong": {
+      "0": "gs.log(message, source) is a method of the global GlideSystem API. The scoped GlideSystem API doesn't include it.",
+      "2": "jslog() is a client-side function. It writes to the browser's JavaScript Log, not the server's system log.",
+      "3": "gs.addInfoMessage() shows a message to the user in the current session. It doesn't write to the system log."
+    },
+    "refs": [
+      {
+        "title": "GlideSystem - Scoped",
+        "url": "https://www.servicenow.com/docs/r/api-reference/server-api-reference/c_GlideSystemScopedAPI.html"
+      },
+      {
+        "title": "GlideSystem - Global",
+        "url": "https://www.servicenow.com/docs/r/api-reference/server-api-reference/c_GlideSystemAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-010",
+    "objective": "2.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A developer with the script_debugger role plans to use the Script Debugger to find a bug. Which two statements about the Script Debugger are correct? (Choose two.)",
+    "options": [
+      "Breakpoints can be set directly on lines in the Scripts - Background script field",
+      "It can pause server-side scripts that run in an interactive transaction, such as business rules, script includes and UI actions",
+      "It is the documented tool for stepping through onChange client scripts",
+      "Debugging applies to the developer's own session, so several developers can debug at once without affecting each other",
+      "It pauses at breakpoints in scripts run by scheduled jobs in the background"
+    ],
+    "answer": [1, 3],
+    "explanation": "The Script Debugger debugs server-side JavaScript. It can pause any script running in an interactive transaction, meaning one where gs.isInteractive() returns true. Each developer gets a debug transaction for their own session only, so several developers can debug at the same time. While paused, you can step through code, inspect variables and the call stack, and evaluate expressions in the Console.",
+    "whyWrong": {
+      "0": "Scripts - Background doesn't support breakpoints in its script field. The debugger can only pause in script includes, business rules or script actions that the background script calls or triggers.",
+      "2": "The Script Debugger is for server-side code. The docs point to the browser's developer tools for client-side scripts.",
+      "4": "Scheduled jobs run as non-interactive background transactions, so the debugger can't pause them."
+    },
+    "refs": [
+      {
+        "title": "Script Debugger and Session Log",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/script-debugger.html"
+      },
+      {
+        "title": "Script Debugger Scripts - Background support",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/scripts-background-support.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-011",
+    "objective": "2.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "On a sub-production instance, an administrator must run a one-off server-side script that corrects a field on several hundred records. If the result is wrong, they want to undo the changes. What should they do?",
+    "options": [
+      "Run it in Scripts - Background with Execute in sandbox? selected",
+      "Run it in Scripts - Background with Cancel after 4 hours selected, so the changes are reverted if the script is canceled",
+      "Run it in Scripts - Background with Record for rollback? selected, then roll back from the Script Execution History if needed",
+      "Put the script in a display business rule on the table and open each record"
+    ],
+    "answer": [2],
+    "explanation": "Scripts - Background runs arbitrary server-side JavaScript. Record for rollback? is selected by default and creates a rollback context for the run, and the Script Execution History form lets you roll the script's changes back. Running free-form scripts can cause data loss, so the docs say not to run them on a production instance.",
+    "whyWrong": {
+      "0": "Execute in sandbox? applies sandbox restrictions, so the script can't insert, update or delete records. The fix wouldn't be applied.",
+      "1": "Cancel after 4 hours only stops a script that runs too long. It doesn't undo changes already made.",
+      "3": "Changes made by a display business rule are temporary and aren't saved, and it would mean opening every record by hand."
+    },
+    "refs": [
+      {
+        "title": "Background scripts",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_ScriptsBackground.html"
+      }
+    ]
+  },
+  {
+    "id": "2.4-012",
+    "objective": "2.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A team is moving reusable server-side logic out of a global business rule into a new class-based Script Include. Which two statements about Script Includes are correct? (Choose two.)",
+    "options": [
+      "A Script Include runs automatically when a record is inserted into the table it is linked to",
+      "Any Script Include can be called from a client script with GlideAjax, with no further setup",
+      "Script Includes load only when called, unlike global business rules, which load on every page",
+      "For a class-based Script Include, the Name field must match the class name",
+      "A Script Include can define only a single function and can't define a class"
+    ],
+    "answer": [2, 3],
+    "explanation": "Script Includes store server-side JavaScript classes or functions for reuse by business rules, UI actions, scripted REST APIs and other server scripts. They load only when a script calls them, which is why the docs prefer them to global business rules. The Name must match the class (or, for a classless Script Include, the function), and the platform generates matching boilerplate when you name a new one.",
+    "whyWrong": {
+      "0": "Script Includes have no table or trigger. They run only when another script calls them.",
+      "1": "Only Script Includes marked Glide AJAX enabled (Client callable) can be called from the client, and their callers must also pass the Script Include's ACL.",
+      "4": "Each Script Include defines either a class or a single function, and the class can contain many methods."
+    },
+    "refs": [
+      {
+        "title": "Script includes",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_ScriptIncludes.html"
+      },
+      {
+        "title": "Business rules in scoped applications",
+        "url": "https://www.servicenow.com/docs/r/api-reference/business-rules-classic/c_BusinessRulesInScopedApps.html"
+      }
+    ]
+  }
+]
