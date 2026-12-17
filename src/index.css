@@ -6,6 +6,10 @@
   --line: #dddddd;
   --accent: #1f3a5f;
   --accent-fg: #ffffff;
+  --ok: #1e6b34;
+  --ok-bg: #e8f5ec;
+  --bad: #a32020;
+  --bad-bg: #fbeaea;
   font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
   background: var(--bg);
   color: var(--fg);
@@ -20,6 +24,10 @@
     --line: #333333;
     --accent: #8db4e2;
     --accent-fg: #121212;
+    --ok: #7fd394;
+    --ok-bg: #16281b;
+    --bad: #f08a8a;
+    --bad-bg: #2e1717;
   }
 }
 
@@ -123,4 +131,207 @@ nav button[aria-current='page'] {
   background: var(--accent);
   color: var(--accent-fg);
   font-weight: 600;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+button.primary {
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+/* Practice: scope picker */
+.scopes,
+.scopes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.scopes ul {
+  padding-left: 1rem;
+}
+
+button.scope {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+
+.scopes > li > button.scope {
+  font-weight: 600;
+}
+
+.summary {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line);
+}
+
+/* Practice: session */
+.session-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.session-bar button {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: none;
+  white-space: nowrap;
+}
+
+.qid {
+  font-size: 0.85rem;
+  margin-bottom: 0;
+}
+
+/* QuestionView */
+.stem {
+  font-size: 1.05rem;
+  white-space: pre-wrap;
+}
+
+.hint {
+  font-size: 0.9rem;
+}
+
+.options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.option {
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.option label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  min-height: 3rem;
+  padding: 0.75rem;
+  cursor: pointer;
+}
+
+.option input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--accent);
+}
+
+.option .key {
+  flex: none;
+  font-size: 0.8rem;
+  padding-top: 0.15rem;
+}
+
+.option:has(input:disabled) label {
+  cursor: default;
+}
+
+.option.right {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.option.wrong {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.option .tag {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.option.right .tag {
+  color: var(--ok);
+}
+
+.option.wrong .tag {
+  color: var(--bad);
+}
+
+.why {
+  margin: 0;
+  padding: 0 0.75rem 0.75rem 2.75rem;
+  font-size: 0.9rem;
+}
+
+.feedback {
+  margin-top: 1rem;
+  padding: 0 1rem;
+  border-left: 4px solid;
+}
+
+.feedback.right {
+  border-color: var(--ok);
+}
+
+.feedback.wrong {
+  border-color: var(--bad);
+}
+
+.verdict {
+  font-weight: 700;
+}
+
+.feedback.right .verdict {
+  color: var(--ok);
+}
+
+.feedback.wrong .verdict {
+  color: var(--bad);
+}
+
+.refs {
+  padding-left: 1.25rem;
+}
+
+.refs a {
+  color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.keys {
+  font-size: 0.8rem;
+}
+
+@media (hover: none) {
+  .keys,
+  .option .key {
+    display: none;
+  }
 }
