@@ -1,0 +1,454 @@
+[
+  {
+    "id": "5.2-001",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "The REST message Lab Supplier uses Basic authentication with a basic auth profile. All its HTTP methods keep their default authentication setting. The supplier now requires the POST method, and only that method, to send OAuth 2.0 credentials. What is the simplest configuration?",
+    "options": [
+      "Change the REST message's Authentication type to OAuth 2.0; the HTTP methods keep basic auth because they copied it when they were created",
+      "Create a second REST message for the POST call, because authentication can be set only on a REST message",
+      "On the POST HTTP method, change Authentication type from Inherit from parent to OAuth 2.0 and select the OAuth profile",
+      "Call setBasicAuth() with the OAuth access token in every script that sends the POST method"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "Authentication can be defined on the REST message or individually on each HTTP method. A method's Authentication type defaults to Inherit from parent, and choosing basic auth, OAuth 2.0 or No authentication on the method overrides the parent for that method only. The other methods keep inheriting basic auth from the REST message.",
+    "whyWrong": {
+      "0": "Methods that inherit from the parent would all switch to OAuth 2.0, not only POST.",
+      "1": "Each HTTP method has its own Authentication type field, so a second REST message isn't needed.",
+      "3": "setBasicAuth() sets basic authentication headers with a user name and password. It doesn't send OAuth credentials, and it would have to be repeated in every script."
+    },
+    "refs": [
+      {
+        "title": "Outbound REST authentication",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/web-services/c_OutboundRESTAuth.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-002",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "The GET method of the REST message Office Directory has the endpoint https://api.example.com/offices/${office_id}. A script starts with:\n\nvar rm = new sn_ws.RESTMessageV2('Office Directory', 'get');\n\nWhich line supplies the value of office_id before rm.execute() is called?",
+    "options": [
+      "rm.setStringParameter('office_id', officeId);",
+      "rm.setQueryParameter('office_id', officeId);",
+      "rm.setRequestHeader('office_id', officeId);",
+      "rm.setEccParameter('office_id', officeId);"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Variables written as ${variable_name} are allowed in the endpoint, HTTP header and query parameter values, and the content of POST and PUT methods. When the message runs, each variable is replaced with the parameter value set by setStringParameter() or setStringParameterNoEscape(). The variable name in the call must match the name inside ${ }.",
+    "whyWrong": {
+      "1": "setQueryParameter() appends office_id=<value> to the end of the URL. It doesn't fill the ${office_id} variable in the path.",
+      "2": "setRequestHeader() adds an HTTP header named office_id. The variable in the endpoint stays unresolved.",
+      "3": "setEccParameter() applies only to messages sent through a MID Server, and it can override only the endpoint URL (name source)."
+    },
+    "refs": [
+      {
+        "title": "Variable substitution in outbound REST messages",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/web-services/c_VariableSubstitutionREST.html"
+      },
+      {
+        "title": "RESTMessageV2 - Scoped, Global",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_RESTMessageV2API.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-003",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A POST HTTP method's Content field is ${payload}. A script builds the body with JSON.stringify(order), which contains double quotes, and passes it with setStringParameter('payload', body). The provider rejects the request because the body isn't valid JSON. What should the developer change?",
+    "options": [
+      "Pass the body with setQueryParameter('payload', body) instead",
+      "Call disableForcedVariableSubstitution() before execute()",
+      "Wrap the body in encodeURIComponent() before passing it",
+      "Pass the body with setStringParameterNoEscape('payload', body) instead"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "setStringParameter() converts XML reserved characters in the value, such as quotes and ampersands, to their escaped equivalents, which corrupts a JSON body. setStringParameterNoEscape() sets the same variable without escaping XML reserved characters. Another option is setRequestBody(), which sends the body exactly as given, without variable substitution.",
+    "whyWrong": {
+      "0": "setQueryParameter() appends the value to the request URL. The ${payload} variable in the body would stay empty.",
+      "1": "This method turns off forced variable substitution. It doesn't stop setStringParameter() from escaping the value.",
+      "2": "URL encoding would turn the JSON into percent-encoded text, which is still not valid JSON for the provider."
+    },
+    "refs": [
+      {
+        "title": "RESTMessageV2 - Scoped, Global",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_RESTMessageV2API.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-004",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A GET HTTP method has the endpoint https://api.example.com/orders/${order_id}. Its Variable Substitutions related list has an order_id row with an empty Test value. Clicking the Test related link returns a 404 status. How can the developer make the Test link request a real order?",
+    "options": [
+      "Edit the endpoint on the Test Runs record and run it again",
+      "Enter an order number as the Test value of order_id in the HTTP method's Variable Substitutions related list",
+      "Run setStringParameter('order_id', ...) in Scripts - Background first, because the Test link reuses that value",
+      "Add order_id as an HTTP query parameter on the parent REST message"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "When you test an HTTP method that includes variables, the Test value of each variable in the Variable Substitutions related list is used. Each test run shows the response status, the full endpoint URL, the parameters passed and the response body. Fields on the Test Runs form are for information only, so change the method or its variables and run a new test.",
+    "whyWrong": {
+      "0": "Changes on the Test Runs form don't apply to the REST message or HTTP method. The docs say not to modify them.",
+      "2": "Values set in a script apply only to that script's request. The Test link uses the Test values in the related list.",
+      "3": "A query parameter would add ?order_id=... to the URL. The ${order_id} variable in the path would still be empty."
+    },
+    "refs": [
+      {
+        "title": "Testing REST message HTTP methods",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/web-services/c_TestingMethods.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-005",
+    "objective": "5.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A script calls var response = rm.execute(); on a RESTMessageV2 object. It must log the numeric HTTP status code and read the response content as text. Which two RESTResponseV2 methods should it call? (Choose two.)",
+    "options": [
+      "getStatusCode()",
+      "getErrorCode()",
+      "getStatus()",
+      "getBody()",
+      "getResponseBody()"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "getStatusCode() returns the numeric HTTP status code returned by the REST provider, and getBody() returns the response body as text. Use haveError() and getErrorMessage() to check for errors in the REST transaction. Don't call getBody() if the message saved the response with saveResponseBodyAsAttachment().",
+    "whyWrong": {
+      "1": "getErrorCode() returns a ServiceNow platform error code, such as 1 for a socket timeout. It isn't the HTTP status code.",
+      "2": "RESTResponseV2 has no getStatus() method. The HTTP status comes from getStatusCode().",
+      "4": "RESTResponseV2 has no getResponseBody() method. The content comes from getBody()."
+    },
+    "refs": [
+      {
+        "title": "RESTResponseV2 - Scoped, Global",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_RESTResponseV2API.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-006",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A script contains:\n\nvar rm = new sn_ws.RESTMessageV2('Inventory', 'get');\nvar response = rm.executeAsync();\nresponse.waitForResponse(60);\nvar body = response.getBody();\n\nWhat does response.waitForResponse(60) do?",
+    "options": [
+      "It sets a 60-millisecond HTTP timeout, the same as setHttpTimeout(60)",
+      "It makes the script wait up to 60 seconds for the response, overriding glide.rest.outbound.ecc_response.timeout for this response",
+      "It retries the request up to 60 times until the provider returns a 200 status",
+      "It schedules getBody() to run 60 seconds later in a separate business rule"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "executeAsync() sends the message without the instance waiting for the provider's response. waitForResponse(timeoutSecs) sets how many seconds to wait for the response and overrides the glide.rest.outbound.ecc_response.timeout property for that response. To benefit from the asynchronous call, the docs suggest processing the response in a separate business rule instead of waiting.",
+    "whyWrong": {
+      "0": "waitForResponse() takes seconds. setHttpTimeout() is a RESTMessageV2 method that takes milliseconds.",
+      "2": "RESTMessageV2 has no built-in retry policy. Retry logic must be written in the script.",
+      "3": "waitForResponse() doesn't create or schedule anything. It blocks the current script until the response arrives or the time runs out."
+    },
+    "refs": [
+      {
+        "title": "RESTResponseV2 - Scoped, Global",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_RESTResponseV2API.html"
+      },
+      {
+        "title": "RESTMessageV2 - Scoped, Global",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_RESTMessageV2API.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-007",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A supplier's REST API can be reached only from inside the company's private network, behind its firewall. The instance must call it with an existing REST message. What is required?",
+    "options": [
+      "Select an active MID Server in the HTTP method's Use MID Server field, or call setMIDServer() in the script",
+      "Create a scripted REST API so that the supplier's API can call the instance instead",
+      "Change the HTTP method's authentication to mutual authentication with a protocol profile",
+      "Send the request from the REST API Explorer, which runs in the user's browser inside the network"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "A MID Server lets an outbound REST request reach an endpoint behind a firewall or within a private network. Select a MID Server in the Use MID Server field on the HTTP method form, or call setMIDServer() in a RESTMessageV2 script. The instance must have an active MID Server.",
+    "whyWrong": {
+      "1": "A scripted REST API is an inbound API on the instance. It doesn't let the instance reach a private endpoint.",
+      "2": "Mutual authentication is about the two sides proving their identity. It doesn't route traffic into a private network, and it isn't supported through a MID Server.",
+      "3": "The REST API Explorer tests the instance's own inbound REST APIs. It doesn't send outbound REST messages."
+    },
+    "refs": [
+      {
+        "title": "Sending outbound REST messages through a MID Server",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/web-services/c_OutboundRESTMIDServerSupport.html"
+      },
+      {
+        "title": "RESTMessageV2 MID server example",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/web-services/r_RESTMessageV2MIDServerExample.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-008",
+    "objective": "5.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about outbound REST messages sent through a MID Server are true? (Choose two.)",
+    "options": [
+      "execute() returns the provider's response directly, without the ECC queue being involved",
+      "All REST messages sent through a MID Server are asynchronous",
+      "RESTResponseV2.getQueryString() returns the fully resolved request URL for messages sent through a MID Server",
+      "Every REST message to an HTTPS endpoint must be sent through a MID Server",
+      "Mutual authentication isn't supported for messages sent through a MID Server"
+    ],
+    "answer": [
+      1,
+      4
+    ],
+    "explanation": "All REST messages sent through a MID Server are asynchronous: the request and its response travel through the ECC queue, which is why the MID Server example calls executeAsync() and waitForResponse(). Mutual authentication (client certificates) is supported only for direct calls from the instance, not through a MID Server.",
+    "whyWrong": {
+      "0": "MID Server requests are asynchronous and their responses come back through the ECC queue.",
+      "2": "The docs say getQueryString() isn't supported for asynchronous requests or requests sent through a MID Server.",
+      "3": "A MID Server is needed to reach endpoints behind a firewall or in a private network, not for HTTPS in general."
+    },
+    "refs": [
+      {
+        "title": "RESTMessageV2 MID server example",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/web-services/r_RESTMessageV2MIDServerExample.html"
+      },
+      {
+        "title": "Outbound REST authentication",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/web-services/c_OutboundRESTAuth.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-009",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer is debugging an outbound REST integration and needs the log to show the request body and the response body of each call. Which log level should they choose with the HTTP method's Set log level related link, and where do they read the log?",
+    "options": [
+      "Basic, then read the Test Runs related list on the HTTP method",
+      "Elevated, then read System Logs > Outbound HTTP Requests",
+      "All, then read System Logs > Outbound HTTP Requests",
+      "Debug, then read System Logs > System Log > All"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "Outbound request logging has three levels. Basic logs details such as the method, host, path, status, lengths and call time; Elevated adds the request headers, request query and response headers; and only All adds the request and response bodies. The read-only logs are under System Logs > Outbound HTTP Requests.",
+    "whyWrong": {
+      "0": "Basic doesn't log headers or bodies, and the Test Runs list holds only runs of the Test link, not the log.",
+      "1": "Elevated logs headers and the query but not the request or response body.",
+      "3": "There is no Debug outbound log level, and outbound requests are logged in Outbound HTTP Requests, not the system log."
+    },
+    "refs": [
+      {
+        "title": "Configure outbound logging",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/web-services/outbound-logging-configure.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-010",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer has configured and tested a REST message HTTP method, including its variable substitutions. They now want a working RESTMessageV2 script for that method to start from in a business rule. What is the quickest way to get one?",
+    "options": [
+      "Click Test, then copy the request from the Test Runs record",
+      "Set the log level to All, then copy the script from System Logs > Outbound HTTP Requests",
+      "Open Scripts - Background, which lists a generated script for each REST message",
+      "Click the Preview script usage related link on the HTTP method"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Preview script usage, a related link on the HTTP method, displays a script generated from the method's settings and the values in its Variable Substitutions list. Copy it and adapt it wherever server-side scripting is allowed, such as a business rule. The RESTMessageV2 and RESTResponseV2 API docs describe the methods it uses.",
+    "whyWrong": {
+      "0": "A test run shows the response status, URL, parameters and body. It doesn't give you a script.",
+      "1": "The outbound log records requests and responses. It doesn't hold scripts.",
+      "2": "Scripts - Background runs scripts you type. It doesn't list generated scripts for REST messages."
+    },
+    "refs": [
+      {
+        "title": "Generate a REST message script preview",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/web-services/t_ScriptingWithREST.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-011",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "In the scoped application x_acme_lab, a developer creates a scripted REST API with the API ID lab_api, without versioning. A GET resource has the relative path /results/{id}. Which URI calls that resource for the id abc123?",
+    "options": [
+      "https://<instance>.service-now.com/api/now/table/x_acme_lab_result/abc123",
+      "https://<instance>.service-now.com/api/x_acme_lab/lab_api/results/abc123",
+      "https://<instance>.service-now.com/api/now/x_acme_lab/lab_api/results/abc123",
+      "https://<instance>.service-now.com/x_acme_lab/lab_api/results.do?sysparm_id=abc123"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Scripted REST API URIs have the form /api/<name_space>/<version>/<api_id>/<relative_path>. For a scoped application, the name space is the scope name, and the version is optional. The API ID comes from the Scripted REST Service form, and the relative path comes from the resource.",
+    "whyWrong": {
+      "0": "/api/now/table/... is the Table API, which works on a table's records. It doesn't call the scripted resource.",
+      "2": "now is the name space of ServiceNow's own APIs. A scoped scripted REST API uses its scope name instead.",
+      "3": "Scripted REST APIs are served under /api/, not as a .do page with sysparm parameters."
+    },
+    "refs": [
+      {
+        "title": "Scripted REST APIs",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/rest-api-explorer/c_CustomWebServices.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-012",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A scripted REST API resource has the relative path /results/{id}. Inside its script:\n\n(function process(/*RESTAPIRequest*/ request, /*RESTAPIResponse*/ response) {\n  // read id here\n})(request, response);\n\nWhich expression returns the id from the request URI?",
+    "options": [
+      "request.pathParams.id",
+      "request.queryParams.id",
+      "request.getHeader('id')",
+      "current.getValue('id')"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Values in braces in a resource's relative path are path parameters, and the script reads them from request.pathParams. Query string values, such as ?status=open, are read from request.queryParams. The resource script receives the request and response objects, not a current record.",
+    "whyWrong": {
+      "1": "queryParams holds values from the query string after the question mark. id is part of the path.",
+      "2": "getHeader() reads an HTTP request header. The id isn't sent as a header.",
+      "3": "A scripted REST resource script has no current GlideRecord. It works with request and response."
+    },
+    "refs": [
+      {
+        "title": "Scripted REST API example - script samples",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/rest-api-explorer/r_ScriptedRESTServiceScriptExamples.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-013",
+    "objective": "5.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "An external system calls GET /api/now/table/incident on an instance. It should receive only active incidents and, for each one, only the number and short_description fields. Which two query parameters should it add? (Choose two.)",
+    "options": [
+      "sysparm_query=active=true",
+      "sysparm_filter=active=true",
+      "sysparm_fields=number,short_description",
+      "sysparm_view=number,short_description",
+      "sysparm_display_value=true"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "The Table API's sysparm_query takes an encoded query that filters the result set, and sysparm_fields takes a comma-separated list of the fields to return. Other useful parameters are sysparm_limit and sysparm_offset for paging. The calling user still needs roles that give access to the table's data.",
+    "whyWrong": {
+      "1": "The Table API has no sysparm_filter parameter. Filtering uses sysparm_query.",
+      "3": "sysparm_view takes a UI view name (desktop, mobile or both), not a list of fields.",
+      "4": "sysparm_display_value chooses between database values and display values. It doesn't filter records or fields."
+    },
+    "refs": [
+      {
+        "title": "Table API",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/rest-apis/c_TableAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-014",
+    "objective": "5.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "Before an external team integrates with the instance, a developer wants to find out which REST APIs and versions the instance provides, build a Table API request for a custom table, and run it from the instance's UI. Which tool fits?",
+    "options": [
+      "System Web Services > Outbound > REST Message",
+      "System Logs > Outbound HTTP Requests",
+      "The REST API Explorer, opened from System Web Services > REST or with a table's Explore REST API related link",
+      "System Web Services > Scripted REST APIs"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "The REST API Explorer lets you browse the instance's REST APIs, API versions and methods, and construct, run and inspect requests from the UI. It needs the rest_api_explorer, web_service_admin or admin role. A table's Explore REST API related link opens it directly on the Table API for that table.",
+    "whyWrong": {
+      "0": "REST Message records define outbound calls from the instance to other systems, not the instance's own APIs.",
+      "1": "This is a read-only log of outbound requests. It doesn't list or run inbound APIs.",
+      "3": "This module is where you build custom APIs. It doesn't list built-in APIs such as the Table API or let you run requests."
+    },
+    "refs": [
+      {
+        "title": "Access the REST API Explorer",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/rest-api-explorer/t_GetStartedAccessExplorer.html"
+      },
+      {
+        "title": "Explore the REST API for a table",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/rest-api-explorer/explore-rest-api-for-table.html"
+      }
+    ]
+  },
+  {
+    "id": "5.2-015",
+    "objective": "5.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A team wants to call an external REST API from a flow with low-code tools instead of writing a RESTMessageV2 script, so it considers the Integration Hub REST step in a custom action. Which two statements about the REST step are true? (Choose two.)",
+    "options": [
+      "It can call only other ServiceNow instances",
+      "It needs the Integration Hub subscription and isn't in the base system",
+      "It must be written as a server-side script inside the action",
+      "It can use a Connection & Credential alias, so connection details can change without editing the action",
+      "Unlike the REST step, RESTMessageV2 supports AWS Signature Version 4 authentication"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "The REST step sends an outbound REST request from a Workflow Studio action and becomes available once the Integration Hub subscription's plugin is active. It can define the connection inline or use a Connection & Credential alias, so the same action works in several environments. It also supports features that RESTMessageV2 lacks, such as multipart attachments, retry policies and custom or AWS authentication.",
+    "whyWrong": {
+      "0": "The REST step works with any web service that supports REST, not only ServiceNow instances.",
+      "2": "The REST step is configured with fields and data pills in the action designer. No script is needed.",
+      "4": "It's the other way round: AWS authentication through the Authentication Algorithm framework works with the REST step, not with RESTMessageV2."
+    },
+    "refs": [
+      {
+        "title": "REST step",
+        "url": "https://www.servicenow.com/docs/r/australia/integrate-applications/integration-hub/rest-request-action-designer.html"
+      },
+      {
+        "title": "Outbound REST authentication",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/web-services/c_OutboundRESTAuth.html"
+      }
+    ]
+  }
+]
