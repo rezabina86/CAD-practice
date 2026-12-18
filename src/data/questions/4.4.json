@@ -1,0 +1,460 @@
+[
+  {
+    "id": "4.4-001",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "An email notification on the Lab Request table has Send when set to Record inserted or updated, with Updated selected. Its Conditions are State changes to Completed, and its Advanced condition script is:\n\nanswer = current.u_notify_requester == true;\n\nWhen is the notification sent?",
+    "options": [
+      "Whenever the advanced condition is true, because a script replaces the condition builder",
+      "Only when the update meets the Conditions and the advanced condition also evaluates to true",
+      "When either the Conditions or the advanced condition evaluates to true",
+      "When the Conditions are met, because advanced conditions are evaluated only for inserted records"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "The Advanced condition is evaluated in addition to the other conditions on the notification, and both must evaluate to true for the notification to be sent. The script must return true or set the global answer variable to true. It can use current, the record the notification is linked to, and event, the event that triggered the notification.",
+    "whyWrong": {
+      "0": "A script doesn't replace the condition builder. Both are evaluated.",
+      "2": "The checks are combined with AND, not OR. A failing condition stops the notification.",
+      "3": "The advanced condition is evaluated whenever the notification is triggered, for inserts and updates alike."
+    },
+    "refs": [
+      {
+        "title": "Create an email notification",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/t_CreateANotification.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-002",
+    "objective": "4.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A business rule runs:\n\ngs.eventQueue('x_acme_lab.result.ready', current, current.getValue('u_requester'), current.getValue('u_lab_manager'));\n\nThe event is registered. Parm1 and parm2 hold the sys_ids of two users, and both must receive one email notification. Which two settings on the notification are needed? (Choose two.)",
+    "options": [
+      "Send when set to Event is fired, with Event name x_acme_lab.result.ready",
+      "Send when set to Record inserted or updated, with Updated selected",
+      "Subscribable selected, so that the two users are subscribed automatically",
+      "Both Event parm 1 contains recipient and Event parm 2 contains recipient selected",
+      "Users/groups in fields set to the Sys ID field"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "An event-triggered notification uses Send when = Event is fired and names the event. On the Who will receive tab, Event parm 1 contains recipient and Event parm 2 contains recipient tell the notification that the parameters hold recipients, as one value or a comma-separated list. These two check boxes are visible only when Send when is Event is fired.",
+    "whyWrong": {
+      "1": "A record-based trigger doesn't see the event or its parameters, so the event parm recipient options aren't available.",
+      "2": "Subscribable lets users choose to subscribe to a notification. It doesn't add anyone automatically.",
+      "4": "Users/groups in fields uses reference fields on the record, such as Opened by. The record's own Sys ID isn't a user."
+    },
+    "refs": [
+      {
+        "title": "Create an email notification",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/t_CreateANotification.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-003",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A notification lists the Lab Managers group in its Groups field. The group record has no group email address, and the group's members say they never receive the email. What should the administrator check first?",
+    "options": [
+      "That Subscribable is selected on the notification",
+      "That Exclude delegates is selected on the notification",
+      "That Include members is selected on the group record",
+      "That the group is moved from Groups to Users/groups in fields"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "When a notification is sent to a group, the members receive individual notifications only if Include members is selected on the group record. Without it, the members don't get their own copies. The notification itself is set up correctly.",
+    "whyWrong": {
+      "0": "Subscribable lets users opt in to a notification. It isn't needed to deliver to recipients the notification already names.",
+      "1": "Exclude delegates stops delegates of the recipients from getting the email. It doesn't affect group members.",
+      "3": "Users/groups in fields uses reference fields on the target record. A fixed group belongs in Groups, and moving it wouldn't change whether members are included."
+    },
+    "refs": [
+      {
+        "title": "Create an email notification",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/t_CreateANotification.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-004",
+    "objective": "4.4",
+    "type": "multi",
+    "pick": 3,
+    "stem": "For a given incoming email, the system decides whether to run each active inbound email action in turn. Which three conditions must all be met for an inbound email action to run? (Choose three.)",
+    "options": [
+      "The email's receive type (new, reply or forward) matches the action's Type",
+      "The email contains a watermark",
+      "If the email has a watermark or record number, it refers to a record in the action's Target table",
+      "The sender has the admin role",
+      "The action has the lowest Order of all active inbound email actions",
+      "The action's Condition evaluates to true"
+    ],
+    "answer": [
+      0,
+      2,
+      5
+    ],
+    "explanation": "The system runs an inbound action only when the email's type matches the action's Type, any watermark or record number refers to a record in the Target table, and the action's conditions evaluate to true. Otherwise it skips to the next active action. Actions are evaluated from the lowest to the highest Order, and Stop processing prevents later actions from running.",
+    "whyWrong": {
+      "1": "Emails classified as new usually have no watermark, and New-type actions handle them. A watermark is needed only to match replies to records.",
+      "3": "Required roles is an optional field on the action. The admin role isn't needed, and most inbound email comes from ordinary users.",
+      "4": "Order sets the sequence in which actions are evaluated. Actions with a higher Order still run unless an earlier one has Stop processing selected."
+    },
+    "refs": [
+      {
+        "title": "Inbound email action processing",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/inbound-action-processing.html"
+      },
+      {
+        "title": "Create an inbound email action",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/t_CreatingAnInboundEmailAction.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-005",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A service desk agent adds a comment to an incident and closes it moments later. Both the Incident commented and the Incident closed notifications are on the Incident table and go to the caller, but the caller receives only the Incident closed email. What explains this?",
+    "options": [
+      "The SMTP Sender job sends only one email per recipient each minute",
+      "Notifications that the same user triggers within a minute are merged into an email digest",
+      "The Incident commented notification has Send to event creator cleared",
+      "The two emails count as duplicates, so only the notification with the higher Weight is sent and the other moves to the Skipped mailbox"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Notifications with the same target table and recipients are treated as duplicates, and the system sends only the one with the highest Weight. The other is moved from the Outbox to the Skipped mailbox. The docs use this very example: the Incident closed notification has the higher weight, so it is the one sent.",
+    "whyWrong": {
+      "0": "The SMTP Sender job runs every minute by default and sends whatever is in the Outbox. It has no one-email-per-recipient limit.",
+      "1": "Email digests apply only to notifications with Allow Digest selected and users who chose the digest option. They aren't created automatically.",
+      "2": "Send to event creator matters only when the person who made the change is also a recipient. Here the agent acted and the caller is the recipient."
+    },
+    "refs": [
+      {
+        "title": "Create an email notification",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/t_CreateANotification.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-006",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "The body of a Lab Request notification must include a link to the record. The link text must be the record's display value, such as its number, rather than a generic word. Which notification variable does this?",
+    "options": [
+      "${URI_REF}",
+      "${URI}",
+      "${number.URI}",
+      "${CMS_URI}"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "${URI} and ${URI_REF} both add a link to the current record. With ${URI} the link text is the word LINK, and with ${URI_REF} it is the record's display value. For a record referenced by a field, use ${reference-field.URI_REF}, such as ${problem_id.URI_REF}.",
+    "whyWrong": {
+      "1": "${URI} links to the record but shows the word LINK as the link text.",
+      "2": "The .URI form works on reference fields, linking to the referenced record. Number isn't a reference field.",
+      "3": "${CMS_URI} links to the record inside a CMS page and needs the CMS site and page path. It isn't the standard link to the record."
+    },
+    "refs": [
+      {
+        "title": "Notification variables",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/notification-variables.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-007",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "On a test instance, testers want every outbound email delivered to a single QA mailbox instead of to the real recipients, so they can check notifications without emailing users. Which email property does this?",
+    "options": [
+      "glide.email.smtp.active set to false",
+      "glide.email.test.user set to the QA mailbox address",
+      "glide.email.watermark.visible set to true",
+      "glide.email.read.active set to false"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "glide.email.test.user (Send all email to this test email address) takes a comma-separated list of addresses to which the instance sends all email. It is meant for non-production testing. Email properties are set in System Properties > Email Properties.",
+    "whyWrong": {
+      "0": "glide.email.smtp.active (Email sending enabled) turns outgoing email off, so the testers would receive nothing.",
+      "2": "glide.email.watermark.visible only decides whether the watermark is visible or hidden in a div tag.",
+      "3": "glide.email.read.active (Email receiving enabled) controls inbound email, not where outbound email goes."
+    },
+    "refs": [
+      {
+        "title": "Outbound email configuration",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/r_OutboundMailConfiguration.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-008",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A notification email script must add a sentence listing the pending lab tests to the message, at the place where the script is embedded in the body. Which statement outputs the text?",
+    "options": [
+      "gs.print('Pending tests: ' + list);",
+      "email.setBody('Pending tests: ' + list);",
+      "template.print('Pending tests: ' + list);",
+      "document.write('Pending tests: ' + list);"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "In mail scripts, the template object prints to the email message: template.print() writes text into the body where the script is embedded, and template.space() adds spaces. Other objects available in a mail script are email, event and email_action.",
+    "whyWrong": {
+      "0": "gs.print() writes to the system log, not to the email.",
+      "1": "email.setBody() replaces the whole body of the message, rather than adding text where the script sits.",
+      "3": "document.write() is a browser API. Mail scripts run on the server, where there is no document."
+    },
+    "refs": [
+      {
+        "title": "JavaScript in emails",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/c_UseJavaScriptInEmails.html"
+      },
+      {
+        "title": "Mail script variables",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/r_MailScriptAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-009",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "Six notifications need the same dynamic block: a script that queries the related test records and prints them as a table. What is the recommended way to reuse it?",
+    "options": [
+      "Paste the script between <mail_script> and </mail_script> tags in the body of each notification",
+      "Put the script in an email layout that all six notifications use",
+      "Put the logic in a Script Include and reference it in each body as ${LabUtils.getResults}",
+      "Create one Notification Email Script and add ${mail_script:script_name} to each notification or template"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Mail scripts are stored in the Email Script [sys_script_email] table (System Notification > Email > Notification Email Script). Adding ${mail_script:script_name} to the body of a notification or template runs the script there, so one script can serve many notifications. A script typed between <mail_script> tags makes the platform offer to convert it to this form, because unconverted scripts often fail in the HTML editor.",
+    "whyWrong": {
+      "0": "Inline <mail_script> blocks duplicate the code six times, and the platform prompts you to convert them to Email Script records on save.",
+      "1": "Email layouts hold static content such as headers and footers. The docs say to use email templates for dynamic content such as mail scripts.",
+      "2": "There is no notification variable that calls a Script Include method. A mail script can call a Script Include, but it is embedded with ${mail_script:...}."
+    },
+    "refs": [
+      {
+        "title": "Scripting for email notifications",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/c_ScriptingForEmailNotifications.html"
+      },
+      {
+        "title": "Email layouts",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/email-layouts.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-010",
+    "objective": "4.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A team standardizes its notification emails with email templates and email layouts. Which two statements are correct? (Choose two.)",
+    "options": [
+      "An email layout is the place for mail scripts and other dynamic content",
+      "If a notification's Subject or Message HTML is empty, the value from its email template is used; a value entered on the notification overrides the template",
+      "A notification can use any email template, whatever the template's scope and table",
+      "Email layout records are stored in the Email Template [sysevent_email_template] table",
+      "An email layout supplies shared HTML, such as a header, company logo and footer, for the email templates that use it"
+    ],
+    "answer": [
+      1,
+      4
+    ],
+    "explanation": "Email templates hold reusable subject and body content. A notification falls back to the template's Subject, Message HTML and SMS alternate when its own field is empty, and a value on the notification overrides the template. Email layouts insert static HTML elements, such as a header, logo and footer, into the body of the templates that use them, and are stored in the Email Layout [sys_email_layout] table.",
+    "whyWrong": {
+      "0": "The docs say to use email templates, not layouts, to display dynamic content such as mail scripts.",
+      "2": "A notification can use only a template that shares its scope and table, shares its scope with no table set, or shares its table and is in the global scope.",
+      "3": "Email layouts have their own table, Email Layout [sys_email_layout]."
+    },
+    "refs": [
+      {
+        "title": "Create an email notification",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/t_CreateANotification.html"
+      },
+      {
+        "title": "Email layouts",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/email-layouts.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-011",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A mail script has already looked up the requester's manager as a GlideRecord named manager. The manager must be copied (CC) on the notification email. Which line does this?",
+    "options": [
+      "email.addAddress('cc', manager.getValue('email'), manager.getDisplayValue());",
+      "template.print('cc: ' + manager.getValue('email'));",
+      "email_action.cc = manager.getValue('email');",
+      "email.setReplyTo(manager.getValue('email'));"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "In a mail script, email is the outbound email object. Its addAddress(type, address, displayname) method adds a cc or bcc recipient. The same object has setFrom(), setReplyTo(), setSubject() and setBody() to override other parts of the message.",
+    "whyWrong": {
+      "1": "template.print() writes text into the body. It doesn't change the recipients.",
+      "2": "email_action is the GlideRecord of the notification definition. Setting a property on it doesn't add a recipient to this email.",
+      "3": "setReplyTo() changes the address replies go to. It doesn't copy the manager on the email."
+    },
+    "refs": [
+      {
+        "title": "Mail script variables",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/r_MailScriptAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-012",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A caller forwards an incident notification to the service desk mailbox. The subject now starts with FW:, the body contains a From: line, and the original watermark is still in the body. The instance uses the base-system inbound email actions on the Incident table. What happens?",
+    "options": [
+      "The email is classified as a reply, because a watermark always takes precedence, and the original incident is updated",
+      "The email is classified as a forward, and a Forward-type action creates a new incident even though the watermark is present",
+      "The email is classified as new, because forwarding removes the link to the original record",
+      "The email is ignored, because forwarded emails aren't processed by inbound email actions"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "The system checks the forward type first: an email whose subject has a recognized forward prefix such as FW: and whose body has a forward string such as From: is a forward, even if it contains a watermark. By default, forward-type emails create new incidents regardless of the watermark. To make forwards behave like replies, change the recognized reply and forward prefixes in the email properties.",
+    "whyWrong": {
+      "0": "Forward classification comes before reply classification. A forward is a forward even with a watermark.",
+      "2": "The email meets the forward criteria, so it isn't classified as new. New is only for emails that match neither forward nor reply.",
+      "3": "Forwarded emails are processed. The base system includes a Create Incident (Forwarded) action for them."
+    },
+    "refs": [
+      {
+        "title": "Inbound email actions",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/c_InboundEmailActions.html"
+      },
+      {
+        "title": "Criteria for matching email to inbound actions",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/inbound-action-type-criteria.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-013",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "An inbound email action of type New has Target table Lab Request. It must create a lab request whose Short description is the email's subject and whose Description is the plain-text body. Which script does this?",
+    "options": [
+      "current.short_description = email.title;\ncurrent.description = email.body;\ncurrent.insert();",
+      "current.short_description = email.subject;\ncurrent.description = email.body_text;\nemail.insert();",
+      "current.short_description = email.subject;\ncurrent.description = email.body_text;\ncurrent.insert();",
+      "current.short_description = email.subject;\ncurrent.description = email.headers;\ncurrent.insert();"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "In an inbound action script, current is the target record and email gives access to the incoming message: email.subject holds the subject and email.body_text the body as plain text (email.body_html holds the HTML). The documented examples set fields on current and then save it with current.insert() for a new record or current.update() for a reply.",
+    "whyWrong": {
+      "0": "There is no email.title variable. email.body holds the name:value pairs parsed from the body, such as email.body.priority, not the body text.",
+      "1": "The fields are set on current, so current must be saved. Calling insert() on the email object doesn't create the lab request.",
+      "3": "email.headers holds the sender, routing and receiver headers, not the message body."
+    },
+    "refs": [
+      {
+        "title": "Accessing email object variables",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/r_AccessingEmailObjsWithVars.html"
+      },
+      {
+        "title": "Inbound email action examples",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/r_InboundEmailActionExamples.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-014",
+    "objective": "4.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "Users email lab requests with a line in the body such as:\n\nLab Location: B12\n\nWhich variable holds the value B12 in the inbound email action script?",
+    "options": [
+      "email.body['Lab Location']",
+      "email.body.labLocation",
+      "email.body_text.lab_location",
+      "email.body.lab_location"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Any name:value pair on its own line in the body of an inbound email is parsed into a variable on email.body. The variable name is always lowercase, and spaces become underscores, so Lab Location: B12 becomes email.body.lab_location with the value B12. This parsing doesn't work for reference fields.",
+    "whyWrong": {
+      "0": "The parsed name has no space: spaces are turned into underscores and the name is lowercased.",
+      "1": "The space isn't dropped and camel-cased: it becomes an underscore, and the whole name is lowercased.",
+      "2": "email.body_text is the plain-text body as a single string. The parsed pairs are on email.body."
+    },
+    "refs": [
+      {
+        "title": "Setting field values from the email body",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/r_SetFieldValsFromTheEmailBody.html"
+      }
+    ]
+  },
+  {
+    "id": "4.4-015",
+    "objective": "4.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A lab manager says they never received an email that a notification should have sent them. Which two are documented ways to investigate? (Choose two.)",
+    "options": [
+      "Open System Logs > Emails, find the email record and check its Type (for example send-ignored or send-failed) and its Error string",
+      "Set a Script Debugger breakpoint in the notification's Message HTML and trigger the notification again",
+      "Set glide.email.watermark.visible to true so that the watermark shows why the email was skipped",
+      "Use Preview Notification and look for the manager in red strikethrough text, then point to the name to see why they won't receive it",
+      "Check the Fired by field on the event's registry record to see which recipients were resolved"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "Every email the instance creates or receives is an Email [sys_email] record, listed at System Logs > Emails; its Type shows outcomes such as sent, send-ignored or send-failed, and the Error string and message log explain failures. Preview Notification lists every specified recipient, showing those who won't receive the email in red strikethrough text with the reason on hover, such as notification preferences turned off.",
+    "whyWrong": {
+      "1": "Message HTML is content with variables, not a server script that the Script Debugger can step through.",
+      "2": "This property only makes the watermark visible instead of hidden. It doesn't record why an email wasn't sent.",
+      "4": "Fired by is for reference only and isn't used by any process. It records which business rule fires the event, not who received an email."
+    },
+    "refs": [
+      {
+        "title": "System email log and mailboxes",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/r_EmailLogs.html"
+      },
+      {
+        "title": "Preview email notifications",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/t_PreviewingNotifications.html"
+      }
+    ]
+  }
+]

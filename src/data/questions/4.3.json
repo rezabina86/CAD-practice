@@ -1,0 +1,460 @@
+[
+  {
+    "id": "4.3-001",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "An after business rule on the Sample table of the x_acme_lab application must queue the registered event x_acme_lab.sample.overdue for the current record. Any script that responds to the event needs the assigned technician's sys_id as the first parameter and the number of days overdue (held in the variable daysOverdue) as the second. Which call does this?",
+    "options": [
+      "gs.eventQueue(current, 'x_acme_lab.sample.overdue', current.getValue('u_technician'), daysOverdue);",
+      "gs.eventQueue('x_acme_lab.sample.overdue', current, current.getValue('u_technician') + ',' + daysOverdue);",
+      "gs.eventQueue('x_acme_lab.sample.overdue', current, current.getValue('u_technician'), daysOverdue);",
+      "gs.eventQueue('x_acme_lab.sample.overdue', { parm1: current.getValue('u_technician'), parm2: daysOverdue });"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "The signature is gs.eventQueue(name, instance, parm1, parm2, queue): the event name first, then the GlideRecord the event is about (usually current), then the two optional parameters. The values are saved in the Parm1 and Parm2 fields of the event record, and handlers read them as event.parm1 and event.parm2. The optional fifth argument names a custom queue.",
+    "whyWrong": {
+      "0": "The event name must come first and the GlideRecord second. With the arguments swapped, the platform can't find an event with that name.",
+      "1": "This packs both values into parm1 and leaves parm2 empty. Handlers that read event.parm2 for the days overdue would get nothing.",
+      "3": "eventQueue() takes positional arguments, not an options object, and the second argument must be the record (current) the event applies to."
+    },
+    "refs": [
+      {
+        "title": "GlideSystem - Scoped: eventQueue()",
+        "url": "https://www.servicenow.com/docs/r/api-reference/server-api-reference/c_GlideSystemScopedAPI.html"
+      },
+      {
+        "title": "System Events",
+        "url": "https://www.servicenow.com/docs/r/build-workflows/system-events/events.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-002",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer adds gs.eventQueue('x_acme_lab.sample.overdue', current, ...) to a business rule in the x_acme_lab application. Next they create an email notification with Send when set to Event is fired, but x_acme_lab.sample.overdue doesn't appear in the Event name list. What should the developer do?",
+    "options": [
+      "Create an event registration record for x_acme_lab.sample.overdue in System Policy > Events > Registry",
+      "Change the business rule from after to async so that the event is written to the queue",
+      "Create a script action for the event first, because notifications list only events that already have a script action",
+      "Leave Event name empty and test for the event name in the notification's Advanced condition script"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "After you create a new event and a business rule that queues it, you must register the event in the Event Registry. Registration lets other parts of the system, such as email notifications and script actions, see the event in their list of available events and react when it occurs. The registry record also sets the event's table, queue and priority.",
+    "whyWrong": {
+      "1": "The business rule type doesn't decide whether an event can be chosen on a notification. An after business rule is the documented choice for queuing events; what is missing is the registration.",
+      "2": "Script actions and notifications are independent handlers. Both choose from registered events, so a script action doesn't need to exist first.",
+      "3": "An event-triggered notification must name its event in Event name. The Advanced condition is an extra check on a notification that has already been triggered, not a way to choose the trigger."
+    },
+    "refs": [
+      {
+        "title": "Event registry",
+        "url": "https://www.servicenow.com/docs/r/build-workflows/system-events/c_EventRegistry.html"
+      },
+      {
+        "title": "Create an event",
+        "url": "https://www.servicenow.com/docs/r/build-workflows/system-events/t_CreateYourOwnEvent.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-003",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A script action runs when the x_acme_lab.sample.overdue event is processed. The business rule that queues the event passes the number of days overdue as the second event parameter. How does the script action's script read that value?",
+    "options": [
+      "current.parm2",
+      "this.getParameter('parm2')",
+      "previous.parm2",
+      "event.parm2"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Two objects are available in a script action's script: event, the Event [sysevent] GlideRecord that caused the script to run, and current, the record the event was queued for. The event parameters are read with event.parm1 and event.parm2. The event object also gives event.sys_created_on for the time of the event and event.user_id for the user who created it.",
+    "whyWrong": {
+      "0": "current is the record the event was queued for, such as the Sample record. The parameters are stored on the event record, not on current.",
+      "1": "this.getParameter() reads request parameters in a client-callable Script Include that extends AbstractAjaxProcessor. It has nothing to do with events.",
+      "2": "previous is available in business rules, not in script actions. A script action gets only event and current."
+    },
+    "refs": [
+      {
+        "title": "Script actions",
+        "url": "https://www.servicenow.com/docs/r/build-workflows/system-events/r_ScriptActions.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-004",
+    "objective": "4.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about how events are processed are correct? (Choose two.)",
+    "options": [
+      "gs.eventQueue() runs the matching script actions immediately, before the business rule that called it finishes",
+      "Event records are written to the Event [sysevent] table, and scheduled jobs read that queue and pass each event to its handlers",
+      "Parm1 and Parm2 can hold only sys_ids, so field values can't be passed with an event",
+      "Script actions run only in response to events",
+      "A script action receives only the event object, so the record the event was queued for isn't available to it"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "gs.eventQueue() inserts a record into the Event [sysevent] table, also called the event log or event queue. Scheduled jobs periodically read the queue and forward each event to its handlers, which can run a script action, send a notification or trigger a workflow activity. Script actions are server-side scripts that are triggered by events only.",
+    "whyWrong": {
+      "0": "Queuing an event only writes a record to the queue. The handlers run later, when a scheduled job processes the queue.",
+      "2": "Parm1 and Parm2 pass record information such as a sys_id or a field value, so either kind of value can be sent.",
+      "4": "A script action has both event and current, the GlideRecord the event was scheduled on behalf of, such as the incident."
+    },
+    "refs": [
+      {
+        "title": "System Events",
+        "url": "https://www.servicenow.com/docs/r/build-workflows/system-events/events.html"
+      },
+      {
+        "title": "Script actions",
+        "url": "https://www.servicenow.com/docs/r/build-workflows/system-events/r_ScriptActions.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-005",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A month-end reconciliation script must run as a scheduled job on the last day of every month, including February. Which schedule meets this requirement?",
+    "options": [
+      "Run: Monthly, Day: 30",
+      "Run: Monthly, Day: 31",
+      "Run: Periodically, Repeat Interval: 30 days",
+      "Run: Monthly, Day: 28"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "With Run set to Monthly, the Day field picks the day of the month. The docs note that a job scheduled for the 31st runs on the last day of every month, even in shorter months: on February 28, or February 29 in a leap year. Scheduling for the 29th or 30th is not recommended, because those dates don't exist in every month.",
+    "whyWrong": {
+      "0": "The docs advise against the 29th and 30th because February is shorter than those dates. Only the 31st is documented to fall back to the last day of the month.",
+      "2": "A 30-day interval drifts away from the month end, because months have 28 to 31 days.",
+      "3": "The 28th is the last day only in February (outside leap years). In every other month the job would run days too early."
+    },
+    "refs": [
+      {
+        "title": "Special cases in job schedules",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/time-configuration/r_SpecialCasesInJobSchedules.html"
+      },
+      {
+        "title": "Automatically run a script of your choosing",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/time-configuration/t_ScheduleAScriptExecution.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-006",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A Scheduled Script Execution runs daily at 06:00. The business now wants it to do its work only from Monday to Friday. What is the documented way to do this?",
+    "options": [
+      "Set Run to Week in Month and select Monday to Friday as the days",
+      "Fill in Run as with a user whose schedule covers weekdays only",
+      "Select Conditional and add a Condition script whose last expression evaluates to true only from Monday to Friday",
+      "Set Run to Periodically with a Repeat Interval of 5 days"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "Selecting Conditional shows the Condition field. Before each run the platform evaluates that script, and the job runs only if the last expression evaluates to true. The docs give a weekday example that sets answer to false on Saturday and Sunday and to true on other days. The job keeps its Daily schedule and simply skips the weekend.",
+    "whyWrong": {
+      "0": "Week in Month runs during one specific week of each month, such as the third week, so the job would run only one week a month.",
+      "1": "Run as only chooses the user the script runs as. It doesn't change when the job runs.",
+      "3": "A 5-day interval shifts through the week. It doesn't line up with Monday to Friday."
+    },
+    "refs": [
+      {
+        "title": "Special cases in job schedules",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/time-configuration/r_SpecialCasesInJobSchedules.html"
+      },
+      {
+        "title": "Automatically run a script of your choosing",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/time-configuration/t_ScheduleAScriptExecution.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-007",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A scheduled job must check a staging table for new rows every 15 minutes, around the clock. Which Run setting fits?",
+    "options": [
+      "Daily, with Time set to 00:15:00",
+      "Once, with a Repeat Interval of 15 minutes",
+      "Weekly, with every day of the week selected",
+      "Periodically, with a Repeat Interval of 15 minutes"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Periodically runs a job on a designated repeating interval. The Repeat Interval is entered in days, hours and minutes, so 15 in the minutes field runs the job every 15 minutes. With the Advanced option, Starting sets the date and time of the first run.",
+    "whyWrong": {
+      "0": "Daily runs once a day at the given time, so the job would run only at 00:15.",
+      "1": "Once runs a single time and doesn't repeat.",
+      "2": "Weekly runs on one day of the week at one time. It can't run several times an hour."
+    },
+    "refs": [
+      {
+        "title": "Automatically run a script of your choosing",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/time-configuration/t_ScheduleAScriptExecution.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-008",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A team keeps a data-repair script as a Scheduled Script Execution. It must never run by itself; an administrator starts it only when a repair is needed. How should the job be set up?",
+    "options": [
+      "Set Run to Once, and select Update each time the script needs to run",
+      "Set Run to On Demand, and select Execute Now when the script needs to run",
+      "Set Run to Daily and clear Active, then select Active again when the script needs to run",
+      "Set Run to Periodically and clear Conditional, so the job waits for a manual start"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "On Demand is the Run option for jobs that have no schedule: the job runs only when someone starts it. Selecting Execute Now on the job form runs the script immediately. This keeps the repair script versioned and documented in one place without risking an unplanned run.",
+    "whyWrong": {
+      "0": "Once runs the job one time at its scheduled date and time. Updating the record doesn't start it.",
+      "2": "Once Active is selected again, the job runs every day until someone clears it, which defeats the purpose.",
+      "3": "Conditional only adds a condition script. A Periodically job still runs on its interval whether or not Conditional is selected."
+    },
+    "refs": [
+      {
+        "title": "Automatically run a script of your choosing",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/time-configuration/t_ScheduleAScriptExecution.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-009",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A global Script Include named getBusinessDays contains only this script:\n\nfunction getBusinessDays(startDate, endDate) {\n  var count = 0;\n  // ...count working days...\n  return count;\n}\n\nHow should a server-side business rule call it?",
+    "options": [
+      "var days = getBusinessDays(start, end);",
+      "var days = new getBusinessDays().getBusinessDays(start, end);",
+      "var days = new GlideAjax('getBusinessDays').getAnswer();",
+      "var days = Class.create(getBusinessDays).run(start, end);"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "A Script Include defines either a class or a single function. This one is classless (on-demand): it defines one function whose name matches the Script Include's Name, and server-side scripts call it like any function. Script Includes load only when a script asks for them, so the function becomes available when the business rule calls it.",
+    "whyWrong": {
+      "1": "The new keyword and a method call belong to class-based Script Includes built with Class.create() and a prototype. This Script Include defines only a function.",
+      "2": "GlideAjax is the client-side API for calling client-callable Script Includes from the browser. A business rule already runs on the server.",
+      "3": "Class.create() is used inside a class-based Script Include to define the class. Callers don't use it, and a function Script Include doesn't need it."
+    },
+    "refs": [
+      {
+        "title": "Script includes",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_ScriptIncludes.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-010",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A base-system application ships these two Script Includes:\n\nvar ChangeProcessSNC = Class.create();\nChangeProcessSNC.prototype = { /* SNC functions */ type: 'ChangeProcessSNC' };\n\nvar ChangeProcess = Class.create();\nChangeProcess.prototype = Object.extendsObject(ChangeProcessSNC, { type: 'ChangeProcess' });\n\nA developer must change how one public function behaves and still receive the vendor's fixes on upgrade. What is the recommended approach?",
+    "options": [
+      "Edit the function directly in ChangeProcessSNC",
+      "Copy ChangeProcessSNC into a new Script Include, change the function there and deactivate the original",
+      "Change the functions whose names start with an underscore, because those are meant for customization",
+      "Override the function inside ChangeProcess, which inherits everything else from ChangeProcessSNC"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Object.extendsObject(Parent, { ... }) builds a prototype that inherits all of Parent's methods, and any function defined in the object literal overrides the parent's version. The docs say not to customize the read-only Script Includes suffixed with SNC, and to override functions in the non-SNC Script Include that extends them. Upgrades can then update the SNC code while the override stays in place.",
+    "whyWrong": {
+      "0": "SNC Script Includes are read-only and must not be customized. Editing one blocks upgrades from updating it.",
+      "1": "A copy stops receiving the vendor's fixes, and code that calls ChangeProcess would still use the original classes.",
+      "2": "Methods that start with an underscore are private. The docs say not to override them."
+    },
+    "refs": [
+      {
+        "title": "Script includes and customization",
+        "url": "https://www.servicenow.com/docs/r/it-service-management/customize-script-includes-itsm.html"
+      },
+      {
+        "title": "Script includes",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_ScriptIncludes.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-011",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer selects Glide AJAX enabled on a new Script Include, and a window asks them to select a user role. What does the selected role do?",
+    "options": [
+      "It creates an Access Control on the Script Include, which users must satisfy to call it from the client with GlideAjax",
+      "It sets the role that the Script Include runs as, so client calls can use privileges the user doesn't have",
+      "It restricts which developers can open and edit the Script Include in Studio",
+      "It adds the role to the application so that a module for the Script Include appears in the application navigator"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Glide AJAX enabled (Client callable) Script Includes are invoked from GlideAjax and require users to satisfy an ACL on the Script Include. When the option is selected, the role selector creates a role-based Access Control, and an Access Controls related list becomes available on the form. Setting glide.script.ccsi.enable_acl_create_ux to false turns the selector off.",
+    "whyWrong": {
+      "1": "Script Includes don't elevate privileges. The role is a requirement the caller must meet, not an identity the script runs as.",
+      "2": "The role doesn't control who can edit the Script Include. It is used only for the Access Control that protects client calls.",
+      "3": "Script Includes don't have modules. The role is used only for the Access Control that protects client calls."
+    },
+    "refs": [
+      {
+        "title": "Script includes",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_ScriptIncludes.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-012",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "The x_acme_lab application has a Script Include named LabRateUtils with Accessible from set to This application scope only. A business rule in the x_acme_billing application runs:\n\nvar rate = new x_acme_lab.LabRateUtils().getRate(sampleType);\n\nThe call fails. Which change to LabRateUtils lets the billing application use it?",
+    "options": [
+      "Select Glide AJAX enabled",
+      "Set Accessible from to All application scopes",
+      "Nothing on the Script Include: the caller should use new LabRateUtils() without the scope prefix",
+      "Select Sandbox enabled"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Accessible from decides which applications can use a Script Include: This application scope only limits it to its own scope, and All application scopes lets any scope call it. Callers in other scopes use the API Name, which includes the scope prefix (x_acme_lab.LabRateUtils). The billing script already uses the API name, so the setting is what blocks it.",
+    "whyWrong": {
+      "0": "Glide AJAX enabled makes the Script Include callable from client scripts through GlideAjax. The caller here is a server-side business rule in another scope.",
+      "2": "From another scope the Script Include must be called by its API name with the x_acme_lab prefix. Without the prefix the name isn't found in the billing scope.",
+      "3": "Sandbox enabled makes the Script Include available to scripts run in the script sandbox, such as query conditions. It doesn't grant access to other application scopes."
+    },
+    "refs": [
+      {
+        "title": "Script includes",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_ScriptIncludes.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-013",
+    "objective": "4.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A developer is choosing between a classless and a class-based Script Include for some shared utility code. Which two statements are correct? (Choose two.)",
+    "options": [
+      "A classless Script Include defines one function, and the Script Include's Name must match that function's name",
+      "A classless Script Include must begin with Class.create() so the platform can load it",
+      "A class-based Script Include must be Glide AJAX enabled before a business rule can instantiate it",
+      "A class-based Script Include groups related methods on its prototype, and callers create an instance with new before calling them",
+      "A class-based Script Include can define only one method, so each further method needs its own Script Include record"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "Each Script Include defines either a single function (classless, or on-demand) or a class. For a function, the Name must match the function name. For a class, Class.create() builds the class, the prototype holds any number of methods, and callers write var u = new MyUtils(); u.myMethod(); with the Name matching the class.",
+    "whyWrong": {
+      "1": "Class.create() is used only by class-based Script Includes. A classless one is just a function declaration.",
+      "2": "Any server-side script can instantiate a class-based Script Include. Glide AJAX enabled is needed only for calls from the client through GlideAjax.",
+      "4": "The prototype can hold as many methods as needed. Grouping related methods in one class is the point of a utility class."
+    },
+    "refs": [
+      {
+        "title": "Script includes",
+        "url": "https://www.servicenow.com/docs/r/api-reference/scripts/c_ScriptIncludes.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-014",
+    "objective": "4.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "In the x_acme_lab scoped application, a Script Include must start the application's Scheduled Script Execution named Recalculate lab KPIs as soon as a data import finishes, instead of waiting for its nightly run. Which code does this?",
+    "options": [
+      "var job = new GlideRecord('sysauto_script');\njob.get('name', 'Recalculate lab KPIs');\njob.run_type = 'once';\njob.update();",
+      "gs.eventQueue('sysauto_script.execute', job);",
+      "var job = new GlideRecord('sysauto_script');\njob.get('name', 'Recalculate lab KPIs');\ngs.executeNow(job);",
+      "var job = new GlideRecord('sysauto_script');\njob.get('name', 'Recalculate lab KPIs');\njob.active = true;\njob.update();"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "Scheduled script executions are stored in the sysauto_script table. In a scoped application, gs.executeNow() takes the job's GlideRecord and runs it immediately; it works only on a job in the same application as the calling script. The docs note that this triggers an immediate run only and can't schedule a run for later.",
+    "whyWrong": {
+      "0": "Changing the Run type and saving only reschedules the job. It doesn't run it now and loses the nightly schedule.",
+      "1": "gs.eventQueue() queues an event for event handlers. There is no base-system event that runs a scheduled job.",
+      "3": "Active only decides whether the job may run at its scheduled times. Saving it doesn't start a run."
+    },
+    "refs": [
+      {
+        "title": "GlideSystem - Scoped: executeNow()",
+        "url": "https://www.servicenow.com/docs/r/api-reference/server-api-reference/c_GlideSystemScopedAPI.html"
+      },
+      {
+        "title": "Special cases in job schedules",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/time-configuration/r_SpecialCasesInJobSchedules.html"
+      }
+    ]
+  },
+  {
+    "id": "4.3-015",
+    "objective": "4.3",
+    "type": "multi",
+    "pick": 3,
+    "stem": "Every morning, the x_acme_lab application must find samples that are more than 7 days overdue and email each sample's technician. No record changes when a sample becomes overdue. Which three pieces together meet this requirement? (Choose three.)",
+    "options": [
+      "A Scheduled Script Execution that runs daily and calls gs.eventQueue() for each overdue sample",
+      "An onLoad client script on the Sample form that checks the due date",
+      "An event registered in the Event Registry",
+      "An email notification with Send when set to Event is fired, for that event",
+      "A display business rule that queues the event whenever a Sample form opens"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "Because nothing changes on the record, a database-operation trigger can't detect the condition, so a daily scheduled job does the check and queues an event per overdue sample. The event must be registered so that notifications can select it. An event-triggered notification then emails the technician, for example by passing the technician in an event parameter.",
+    "whyWrong": {
+      "1": "Client scripts run only when someone opens the form in a browser. They can't run a daily check or send email for records nobody opens.",
+      "4": "Display business rules run when a form is loaded, so samples that nobody opens would never be checked."
+    },
+    "refs": [
+      {
+        "title": "Automatically run a script of your choosing",
+        "url": "https://www.servicenow.com/docs/r/platform-administration/time-configuration/t_ScheduleAScriptExecution.html"
+      },
+      {
+        "title": "System Events",
+        "url": "https://www.servicenow.com/docs/r/build-workflows/system-events/events.html"
+      }
+    ]
+  }
+]
