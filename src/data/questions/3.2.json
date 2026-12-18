@@ -1,0 +1,466 @@
+[
+  {
+    "id": "3.2-001",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "Only users with the x_acme_hr.manager role may read or update the Salary field on the x_acme_hr_case table. What is the smallest set of access controls that meets this requirement?",
+    "options": [
+      "One record ACL on x_acme_hr_case.salary with both the read and write operations selected",
+      "Two record ACLs on x_acme_hr_case.salary, one for read and one for write, each requiring x_acme_hr.manager",
+      "One record ACL on x_acme_hr_case.salary with the operation set to * so that it covers every operation",
+      "Four record ACLs on x_acme_hr_case.salary, for create, read, write and delete"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Each ACL secures exactly one operation on one object, so securing several operations takes a separate ACL for each. Here a read ACL and a write ACL on x_acme_hr_case.salary, both requiring x_acme_hr.manager, cover reading and updating the field. The Name field gives the table and field, and the Type is record.",
+    "whyWrong": {
+      "0": "An ACL can secure only one operation. To secure several operations, create one ACL per operation.",
+      "2": "The wildcard * can stand for a table or field name in the Name field, not for the operation.",
+      "3": "The requirement covers only reading and updating the field, so create and delete ACLs aren't needed."
+    },
+    "refs": [
+      {
+        "title": "Configure an ACL (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/t_CreateAnACLRule.html"
+      },
+      {
+        "title": "Explore Access Control Lists (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/exploring-access-control-list.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-002",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "The x_acme_needit_needit table extends Task. These read ACLs exist: x_acme_needit_needit.*, task.*, *.short_description and task.short_description. No ACL names x_acme_needit_needit.short_description. A user who passed the table ACL opens a NeedIt record. Which ACL does the system match first for the Short description field?",
+    "options": [
+      "x_acme_needit_needit.*",
+      "task.*",
+      "*.short_description",
+      "task.short_description"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Field ACLs are matched from the most specific to the most generic: table.field, then parent table.field, then *.field, then table.*, then parent table.*, then *.*. With no x_acme_needit_needit.short_description ACL, the parent table and field name, task.short_description, is matched first. A named field on the parent table counts as more specific than a wildcard on the child table.",
+    "whyWrong": {
+      "0": "table.* comes fourth in the order, after every ACL that names the field itself.",
+      "1": "parent table.* comes fifth, after the field-named ACLs and after table.*.",
+      "2": "*.field comes third. The parent table and field name (task.short_description) is matched before it."
+    },
+    "refs": [
+      {
+        "title": "ACL types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/acl-rule-types.html"
+      },
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      }
+    ]
+  },
+  {
+    "id": "3.2-003",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A user passes a read ACL on x_acme_fac_request.location but fails every table-level read ACL on x_acme_fac_request. What can the user see?",
+    "options": [
+      "No fields of x_acme_fac_request records, including Location",
+      "Only the Location field of each record",
+      "Every field, because a passed field ACL overrides the table ACLs",
+      "The Location field, but as read-only"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Record ACLs are matched against table ACLs first and field ACLs second, and the user must pass both. A user who fails the table ACL is denied every field in the table, even fields whose field ACL they pass. Field ACLs are evaluated only after a table ACL has been passed.",
+    "whyWrong": {
+      "1": "The field ACL doesn't help on its own. Failing the table ACL denies access to all of the table's fields.",
+      "2": "A field ACL can't grant more than the table ACL allows. Both must be passed.",
+      "3": "Read-only is what happens when a write ACL fails. Here the read is denied, so the field isn't shown at all."
+    },
+    "refs": [
+      {
+        "title": "ACL types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/acl-rule-types.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-004",
+    "objective": "3.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A read ACL on x_acme_fac_request lists the roles x_acme_fac.requester and x_acme_fac.agent in Requires role, has the data condition Active is true, and has a script. Which two statements are true? (Choose two.)",
+    "options": [
+      "A user with either one of the two roles passes the role check",
+      "If the script evaluates to true, the user passes even without either role",
+      "The user gets access only if the role check, the condition and the script all pass",
+      "Because the Requires role list has two entries, the user must have both roles"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "To pass an ACL, a user must meet every requirement in it: the role check, the conditions and the script must all evaluate to true. In the Requires role list, having any one of the listed roles is enough. Failing any single check means the ACL is not passed.",
+    "whyWrong": {
+      "1": "The script does not override the other requirements. Role, condition and script must all pass.",
+      "3": "When several roles are listed, a user with any one of them passes the role check."
+    },
+    "refs": [
+      {
+        "title": "Configure an ACL (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/t_CreateAnACLRule.html"
+      },
+      {
+        "title": "Explore Access Control Lists (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/exploring-access-control-list.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-005",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer selects Advanced on a record ACL and writes a script for it. How must the script give its result?",
+    "options": [
+      "By calling current.setAbortAction(true) when access should be denied",
+      "By calling gs.addErrorMessage() when access should be denied",
+      "By setting the answer variable to true or false, or by evaluating to true or false",
+      "By returning the name of the role the user must have"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "An ACL script must produce true or false: either it sets the answer variable to true or false, or the script itself evaluates to true or false. The user gets access only when the script gives true and the ACL's other requirements are also met. ACL scripts run on the server, so keep them to security logic and avoid slow GlideRecord queries.",
+    "whyWrong": {
+      "0": "setAbortAction() stops a database action in a business rule. It is not how an ACL reports its result.",
+      "1": "addErrorMessage() only shows a message. It has no effect on the ACL's decision.",
+      "3": "Roles belong in the Requires role list. The script must give true or false."
+    },
+    "refs": [
+      {
+        "title": "Configure an ACL (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/t_CreateAnACLRule.html"
+      },
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      }
+    ]
+  },
+  {
+    "id": "3.2-006",
+    "objective": "3.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A developer creates a Facility Request table in the x_acme_fac scope and enters x_acme_fac.request_user as the table's User role. Which two statements describe the access controls that are created automatically? (Choose two.)",
+    "options": [
+      "A read ACL is created for each field on the table",
+      "ACLs are created for the create, read, write and delete operations on the table",
+      "The ACLs grant access to every authenticated user until roles are added",
+      "To pass the ACLs, a user must have the x_acme_fac.request_user role"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "When a table is added to a scoped application, four default ACLs are created for the create, read, write and delete operations. To pass them, a user needs the table's User role. They cover the table's records as a whole and add no field-level restrictions, so field-level ACLs must be created by hand.",
+    "whyWrong": {
+      "0": "The default ACLs are table-level. No restrictions are created for individual fields.",
+      "2": "The default ACLs require the table's User role. They don't open the table to everyone."
+    },
+    "refs": [
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      },
+      {
+        "title": "Create a table (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/table-administration-and-data-management/t_CreateATable.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-007",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "An administrator opens System Security > Access Control (ACL). They can open and read ACL records, but cannot save a change to an existing ACL or create a new one. What should they do?",
+    "options": [
+      "Ask ServiceNow support, because ACLs can only be changed by ServiceNow",
+      "Elevate to the security_admin role from the user menu, then make the change",
+      "Add the impersonator role to their user record",
+      "Switch the application picker to Global"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Admin users can view and debug ACLs. To create or update ACLs, they must elevate to the security_admin role, an elevated privilege role that lasts only for the user session. Because the elevation can time out, an administrator may need to elevate again while working on ACLs.",
+    "whyWrong": {
+      "0": "Customers manage their own ACLs. They just need the security_admin role to change them.",
+      "2": "The impersonator role lets a user impersonate others. It gives no right to change ACLs.",
+      "3": "The application picker controls which scope new records go into. It doesn't give permission to edit ACLs."
+    },
+    "refs": [
+      {
+        "title": "Explore Access Control Lists (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/exploring-access-control-list.html"
+      },
+      {
+        "title": "Configure an ACL (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/t_CreateAnACLRule.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-008",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "Beth can't see the Cost field on Facility Request forms. A developer wants to know which ACL denies her access and whether its role, condition or script failed. What should the developer do?",
+    "options": [
+      "Enable System Security > Debugging > Debug Security Rules, then impersonate Beth and open a Facility Request form",
+      "Select Admin overrides on the field's ACLs and open the form as the administrator",
+      "Open the System Log after Beth opens the form and look for ACL errors",
+      "Run the application's automated tests as the administrator"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Debug Security Rules writes the ACL evaluation details to the bottom of lists and forms and adds a debug icon next to each field secured by an ACL. For each rule it shows the pass or fail result for the role, condition and script checks. Impersonating Beth with debugging on shows the rules from her point of view.",
+    "whyWrong": {
+      "1": "Admin overrides lets admin users pass the ACL. It hides the problem instead of showing why Beth fails.",
+      "2": "A failed ACL is normal behaviour, not an error, so the System Log doesn't explain it. The ACL debug output does.",
+      "3": "Tests run as the administrator don't show which ACL denies Beth or why."
+    },
+    "refs": [
+      {
+        "title": "ACL debugging tools (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/c_AccessControlRulesDebug.html"
+      },
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      }
+    ]
+  },
+  {
+    "id": "3.2-009",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "The Cost field on x_acme_fac_request has two read ACLs. One requires x_acme_fac.finance and the other requires x_acme_fac.manager. Carla has only x_acme_fac.manager and passes the table ACL. Can Carla read the Cost field?",
+    "options": [
+      "No, because she fails the ACL that requires x_acme_fac.finance",
+      "No, because when two ACLs secure the same field she must pass both",
+      "Only if the finance ACL is made inactive",
+      "Yes, because passing any one of the ACLs at the same point in the processing order is enough"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "When two or more ACLs match at the same point in the processing order, the user needs to pass only one of them. Carla passes the x_acme_fac.manager ACL, so she can read Cost, whatever the result of the finance ACL. This is different from the table and field levels, which must both be passed.",
+    "whyWrong": {
+      "0": "Failing one of two ACLs at the same point doesn't deny access if another is passed.",
+      "1": "Passing both is required for a table ACL and a field ACL. ACLs at the same point only need one pass.",
+      "2": "No change is needed. Carla already passes one of the matching ACLs."
+    },
+    "refs": [
+      {
+        "title": "Explore Access Control Lists (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/exploring-access-control-list.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-010",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "The x_acme_pay_claim table has an Allow-If read ACL that requires x_acme_pay.user, and a Deny-Unless read ACL whose data condition is Active is true. Dana has x_acme_pay.user and opens an inactive claim. What happens?",
+    "options": [
+      "She can read it, because she passes the Allow-If ACL",
+      "She can read it, but only as read-only",
+      "She is denied, because she fails the Deny-Unless ACL",
+      "She is denied, because a table can't have both kinds of ACL"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "A Deny-Unless ACL denies access unless its roles, conditions and script are all met. The record is inactive, so Dana fails the Deny-Unless ACL and access is denied. Passing the Allow-If ACL doesn't change that, because Deny-Unless ACLs take priority over Allow-If ACLs.",
+    "whyWrong": {
+      "0": "A failed Deny-Unless ACL denies access even if an Allow-If ACL would grant it.",
+      "1": "This is a read ACL, so failing it hides the record. Read-only fields come from failed write ACLs.",
+      "3": "Both decision types can secure the same object. That is how Deny-Unless ACLs add restrictions to Allow-If ACLs."
+    },
+    "refs": [
+      {
+        "title": "Deny-Unless ACL (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/acl-denial-behavior.html"
+      },
+      {
+        "title": "Configure an ACL (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/t_CreateAnACLRule.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-011",
+    "objective": "3.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about Deny-Unless ACLs are true? (Choose two.)",
+    "options": [
+      "When several Deny-Unless ACLs match a resource, the user must pass all of them",
+      "Deny-Unless ACLs can only secure fields, not tables",
+      "A Deny-Unless ACL can't list roles in Requires role",
+      "Deny-Unless ACLs are evaluated before Allow-If ACLs"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "The Decision Type field on an ACL is Allow If or Deny Unless. Deny-Unless ACLs are evaluated first and take priority over Allow-If ACLs. If several Deny-Unless ACLs match the same resource, the user must pass every one of them.",
+    "whyWrong": {
+      "1": "The decision type doesn't limit what the ACL secures. Deny-Unless ACLs can secure tables as well as fields.",
+      "2": "A Deny-Unless ACL can use roles, data conditions, security attributes and a script, just like an Allow-If ACL."
+    },
+    "refs": [
+      {
+        "title": "Deny-Unless ACL (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/acl-denial-behavior.html"
+      },
+      {
+        "title": "Configure an ACL (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/t_CreateAnACLRule.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-012",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A read ACL on x_acme_hr_case lists x_acme_hr.case_reader in Requires role, and Admin overrides is cleared. An administrator who doesn't have x_acme_hr.case_reader can still read the cases. Why, and how can the ACL also restrict administrators?",
+    "options": [
+      "Admin users always pass the Requires role check, so the restriction must go in the ACL's condition or script",
+      "Clearing Admin overrides takes effect only after the instance cache is flushed",
+      "ACLs never apply to admin users, so a business rule must be used instead",
+      "The role must be moved to a Deny-Unless ACL, because Allow-If ACLs skip role checks for admins"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Users with the admin role always pass the Requires role check. Clearing Admin overrides makes administrators meet the ACL's other requirements, but the role check still lets them through. To restrict administrators too, use the condition builder or the Script field for a check they must pass.",
+    "whyWrong": {
+      "1": "No cache step is involved. The role check is passed by design for admin users.",
+      "2": "ACLs do apply to admins when Admin overrides is cleared. The condition and script are still evaluated for them.",
+      "3": "Admin users pass role checks whatever the decision type, so moving the role doesn't help."
+    },
+    "refs": [
+      {
+        "title": "Configure an ACL (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/t_CreateAnACLRule.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-013",
+    "objective": "3.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements correctly describe what a user experiences after failing an ACL? (Choose two.)",
+    "options": [
+      "Failing a read ACL on a field makes the field read-only on forms",
+      "Failing a create ACL on a table hides the New button",
+      "Failing a write ACL on a field shows the field as read-only on forms and lists",
+      "Failing a delete ACL on a table hides its records from lists"
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "explanation": "What a user experiences depends on the failed operation. Failing create removes the New UI action and blocks inserts through APIs. Failing write shows the field read-only and blocks updates. Failing read hides the object in forms and lists, and failing delete removes the Delete UI action.",
+    "whyWrong": {
+      "0": "A failed read hides the field or record entirely. Read-only comes from a failed write.",
+      "3": "A failed delete hides the Delete UI action. Hiding records from lists is the effect of a failed read."
+    },
+    "refs": [
+      {
+        "title": "Explore Access Control Lists (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/exploring-access-control-list.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-014",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "The x_acme_gen_item table has fields Field 1, Field 2 and Field 3. It has three read ACLs: x_acme_gen_item (field --None--) requiring x_acme_gen.item_user, x_acme_gen_item.* requiring x_acme_gen.admin, and x_acme_gen_item.field_3 requiring x_acme_gen.item_user. Beth has only x_acme_gen.item_user. What does she see?",
+    "options": [
+      "The records with all three fields",
+      "No records at all",
+      "The records, with only Field 3 visible",
+      "The records, with Field 1 and Field 2 visible but not Field 3"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "The --None-- ACL is the table ACL, and Beth passes it, so she can read the records. For Field 1 and Field 2, the most specific match is x_acme_gen_item.*, which requires x_acme_gen.admin, so they are hidden. For Field 3, the field-specific ACL is matched before the * ACL and Beth passes it, so she sees Field 3.",
+    "whyWrong": {
+      "0": "x_acme_gen_item.* covers every field without a field-specific ACL, and it requires x_acme_gen.admin.",
+      "1": "Beth passes the table (--None--) ACL, so she can read the records.",
+      "3": "This is the reverse. The field_3 ACL grants Field 3, and the * ACL denies the other fields."
+    },
+    "refs": [
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      },
+      {
+        "title": "ACL types (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/acl-rule-types.html"
+      }
+    ]
+  },
+  {
+    "id": "3.2-015",
+    "objective": "3.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A security lead wants to see why two users get different access to the x_acme_hr_case table, comparing their roles, groups and the access controls involved, without impersonating each user. Which tool fits?",
+    "options": [
+      "Debug Security Rules",
+      "Access Analyzer, using Compare access",
+      "The ACL configuration watcher",
+      "The Script Debugger"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Access Analyzer evaluates the access of a user, group or role to tables, UI pages, client-callable script includes and REST endpoints. Its Compare access feature compares two users' records (roles, groups, attributes) and their access controls to find the root cause of a difference. It is installed from the ServiceNow Store.",
+    "whyWrong": {
+      "0": "Debug Security Rules shows ACL results for the current session, so you'd have to impersonate each user and compare by hand.",
+      "2": "The ACL configuration watcher lists related ACLs when an ACL is inserted, updated or deleted. It doesn't compare users.",
+      "3": "The Script Debugger steps through server-side scripts. It doesn't analyse user access."
+    },
+    "refs": [
+      {
+        "title": "Exploring Access Analyzer (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/explore-access-analyzer.html"
+      },
+      {
+        "title": "Permission evaluation (Access Analyzer) (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/permission-evaluation.html"
+      }
+    ]
+  }
+]
