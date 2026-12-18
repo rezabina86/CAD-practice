@@ -23,7 +23,9 @@ const MULTI_SHARE = { min: 0.15, max: 0.35 }
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== ''
-const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
+const spaces = (s: string) => s.trim().replace(/\s+/g, ' ')
+/** For stems: case and spacing don't make a stem new. */
+const norm = (s: string) => spaces(s).toLowerCase()
 
 /** Validates parsed files: file name ("3.2.json") -> its JSON content (an array of questions). */
 export function validateBank(files: Record<string, unknown>): Report {
@@ -108,7 +110,7 @@ function checkQuestion(q: unknown, fileObjective: string): string[] {
 
   const options = Array.isArray(q.options) && q.options.every(isText) ? (q.options as string[]) : null
   if (!options) errs.push('options must be an array of non-empty text')
-  else if (new Set(options.map(norm)).size !== options.length) errs.push('duplicate option')
+  else if (new Set(options.map(spaces)).size !== options.length) errs.push('duplicate option') // case-sensitive: code distractors may differ only in case
 
   const answer = Array.isArray(q.answer) ? (q.answer as unknown[]) : null
   if (!answer) errs.push('answer must be an array of option indices')

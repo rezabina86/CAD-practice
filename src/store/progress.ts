@@ -3,20 +3,22 @@ import { persist } from 'zustand/middleware'
 import type { Question } from '../data/types.ts'
 import { EXAM_DURATION_MS, scoreExam, type ExamScore } from '../lib/exam.ts'
 import { isComplete, isCorrect } from '../lib/scoring.ts'
+import { review, seedCards, type SrsCard } from '../lib/srs.ts'
 
 /*
  * Progress, saved in localStorage under STORAGE_KEY. The key never changes.
  *
- * Saved shape, version 2:
+ * Saved shape, version 3:
  *   answers: { [questionId]: AnswerStats }   one entry per question ever answered, keyed by its permanent id
  *   exam: ExamRun | null                     the mock exam in progress, so it survives a reload or iOS killing the app
  *   examHistory: ExamResult[]                every submitted mock exam, oldest first
+ *   cards: { [questionId]: SrsCard }         the FSRS review card of every answered question (v3; seeded from answers)
  *
  * To change the shape: add the field to ProgressData, initial() and partialize, bump VERSION,
  * and add an `if (version < N)` step to migrate().
  */
 export const STORAGE_KEY = 'cadprep-v1'
-export const VERSION = 2
+export const VERSION = 3
 
 export interface AnswerStats {
   /** times answered */
@@ -58,6 +60,7 @@ export interface ProgressData {
   answers: Record<string, AnswerStats>
   exam: ExamRun | null
   examHistory: ExamResult[]
+  cards: Record<string, SrsCard>
 }
 
 interface ProgressState extends ProgressData {
@@ -71,10 +74,12 @@ interface ProgressState extends ProgressData {
    * answered question is recorded in `answers`; unanswered and partly answered ones count as wrong but aren't recorded.
    */
   submitExam: (questions: readonly Question[], now?: number) => ExamResult
+  /** Replaces all progress, e.g. with an imported backup. */
+  replace: (data: ProgressData) => void
   reset: () => void
 }
 
-const initial = (): ProgressData => ({ answers: {}, exam: null, examHistory: [] })
+const initial = (): ProgressData => ({ answers: {}, exam: null, examHistory: [], cards: {} })
 
 /** Brings saved data of any earlier `version` up to VERSION. */
 export function migrate(persisted: unknown, version: number): ProgressData {
@@ -84,8 +89,17 @@ export function migrate(persisted: unknown, version: number): ProgressData {
     state.exam = null
     state.examHistory = []
   }
+  if (version < 3) state.cards = seedCards(state.answers)
   return { ...initial(), ...state }
 }
+
+/** The saved part of the state: what is persisted, exported and imported. */
+export const progressData = (s: ProgressData): ProgressData => ({
+  answers: s.answers,
+  exam: s.exam,
+  examHistory: s.examHistory,
+  cards: s.cards,
+})
 
 const stats = (prev: AnswerStats | undefined, correct: boolean, now: number): AnswerStats => ({
   seen: (prev?.seen ?? 0) + 1,
@@ -102,7 +116,10 @@ export const useProgress = create<ProgressState>()(
       return {
         ...initial(),
         recordAnswer: (id, correct, now = Date.now()) =>
-          set((s) => ({ answers: { ...s.answers, [id]: stats(s.answers[id], correct, now) } })),
+          set((s) => ({
+            answers: { ...s.answers, [id]: stats(s.answers[id], correct, now) },
+            cards: { ...s.cards, [id]: review(s.cards[id], correct, now) },
+          })),
         startExam: (ids, now = Date.now(), durationMs = EXAM_DURATION_MS) =>
           set({ exam: { ids, responses: {}, flags: [], current: 0, startedAt: now, durationMs } }),
         answerExam: (id, selected) => updateExam((e) => ({ responses: { ...e.responses, [id]: selected } })),
@@ -110,7 +127,7 @@ export const useProgress = create<ProgressState>()(
           updateExam((e) => ({ flags: e.flags.includes(id) ? e.flags.filter((f) => f !== id) : [...e.flags, id] })),
         goToExamQuestion: (index) => updateExam(() => ({ current: index })),
         submitExam: (questions, now = Date.now()) => {
-          const { exam, answers, examHistory } = get()
+          const { exam, answers, examHistory, cards } = get()
           if (!exam) throw new Error('No exam is running')
           const score = scoreExam(questions, exam.responses)
           const result: ExamResult = {
@@ -122,14 +139,19 @@ export const useProgress = create<ProgressState>()(
             responses: exam.responses,
             flags: exam.flags,
           }
-          const next = { ...answers }
+          const nextAnswers = { ...answers }
+          const nextCards = { ...cards }
           for (const q of questions) {
             const selected = exam.responses[q.id] ?? []
-            if (isComplete(q, selected)) next[q.id] = stats(next[q.id], isCorrect(q, selected), now)
+            if (!isComplete(q, selected)) continue
+            const ok = isCorrect(q, selected)
+            nextAnswers[q.id] = stats(nextAnswers[q.id], ok, now)
+            nextCards[q.id] = review(nextCards[q.id], ok, now)
           }
-          set({ exam: null, examHistory: [...examHistory, result], answers: next })
+          set({ exam: null, examHistory: [...examHistory, result], answers: nextAnswers, cards: nextCards })
           return result
         },
+        replace: (data) => set(data),
         reset: () => set(initial()),
       }
     },
@@ -137,7 +159,7 @@ export const useProgress = create<ProgressState>()(
       name: STORAGE_KEY,
       version: VERSION,
       migrate,
-      partialize: (s): ProgressData => ({ answers: s.answers, exam: s.exam, examHistory: s.examHistory }),
+      partialize: (s: ProgressState) => progressData(s),
     },
   ),
 )

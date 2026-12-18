@@ -22,8 +22,15 @@ interface Summary {
   correct: number
 }
 
-export function Practice() {
-  const [session, setSession] = useState<Session | null>(null)
+function newSession(scope: Scope): Session | null {
+  const pool = inScope(QUESTIONS, scope)
+  const current = nextQuestion(pool, useProgress.getState().answers)
+  return current ? { scope, pool, current, selected: [], revealed: false, answered: 0, correct: 0 } : null
+}
+
+/** `initialScope` starts a session straight away, e.g. from a "Practise" button on Stats. */
+export function Practice({ initialScope }: { initialScope?: Scope }) {
+  const [session, setSession] = useState(() => (initialScope ? newSession(initialScope) : null))
   const [summary, setSummary] = useState<Summary | null>(null)
   const recordAnswer = useProgress((s) => s.recordAnswer)
 
@@ -37,12 +44,7 @@ export function Practice() {
   }
 
   if (!session) {
-    const start = (scope: Scope) => {
-      const pool = inScope(QUESTIONS, scope)
-      const current = nextQuestion(pool, useProgress.getState().answers)
-      if (current) setSession({ scope, pool, current, selected: [], revealed: false, answered: 0, correct: 0 })
-    }
-    return <ScopePicker summary={summary} onStart={start} />
+    return <ScopePicker summary={summary} onStart={(scope) => setSession(newSession(scope))} />
   }
 
   const { current, selected, revealed } = session

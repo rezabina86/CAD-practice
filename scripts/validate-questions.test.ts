@@ -76,13 +76,17 @@ describe('validateBank', () => {
       ['stem not a string', (q: Q) => (q.stem = 42), /stem/],
       ['bad type', (q: Q) => (q.type = 'truefalse'), /type/],
       ['options not strings', (q: Q) => (q.options = ['A', 2, 'C']), /options/],
-      ['duplicate options', (q: Q) => (q.options = ['A', 'B', 'a']), /duplicate option/],
+      ['duplicate options', (q: Q) => (q.options = ['A', 'B', ' A ']), /duplicate option/],
       ['answer not an array', (q: Q) => (q.answer = 1), /answer/],
       ['whyWrong not an object', (q: Q) => (q.whyWrong = ['x']), /whyWrong/],
       ['refs not an array', (q: Q) => (q.refs = ref), /refs/],
     ])('%s', (_name, change, pattern) => {
       expect(errorsFor(change)).toMatch(pattern)
     })
+  })
+
+  test('options that differ only in letter case are not duplicates', () => {
+    expect(errorsFor((q) => (q.options = ['email.body.Lab_Location', 'email.body.lab_location', 'C']))).toBe('')
   })
 
   describe('ids', () => {
