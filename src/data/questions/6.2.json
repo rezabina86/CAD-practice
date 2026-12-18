@@ -1,0 +1,312 @@
+[
+  {
+    "id": "6.2-001",
+    "objective": "6.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "Abel is not a system admin. He must build business rules with advanced scripts for the x_acme_fleet application, and nothing else on the instance. Which delegated development setup gives him what he needs?",
+    "options": [
+      "Grant him the admin role while the project lasts",
+      "In Manage Developers for x_acme_fleet, grant him only Allow Scripting",
+      "In Manage Developers for x_acme_fleet, grant him All File Types and Allow Scripting",
+      "In Manage Developers for x_acme_fleet, grant him only All File Types"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "Delegated development lets an admin give a non-admin user developer permissions for one application. The docs use this exact case: a developer expected to create advanced business rules needs both All File Types, for access to the business rule file type, and Allow Scripting, for write access to script fields. The permissions apply only to that application, so Abel gets no access elsewhere.",
+    "whyWrong": {
+      "0": "Delegated development exists so that admins no longer have to elevate developers to the system admin role, which would give access to the whole instance.",
+      "1": "Allow Scripting grants write access to script fields, but not access to the business rule file type itself.",
+      "3": "All File Types gives access to the file types, but writing to script fields needs the Allow Scripting permission."
+    },
+    "refs": [
+      {
+        "title": "Delegated development and deployment (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/c_DelegatedDevelopment.html"
+      },
+      {
+        "title": "Developer and deployment permissions (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/developer-permissions.html"
+      }
+    ]
+  },
+  {
+    "id": "6.2-002",
+    "objective": "6.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A delegated developer on the x_acme_hr application must create the app's access controls and user roles, but should not get access to other file types. Which developer permission should the admin grant?",
+    "options": [
+      "Manage ACLs & Roles",
+      "Tables & Forms",
+      "Manage Collaborators",
+      "Delegated Admin"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Manage ACLs & Roles grants access to security-related file types, such as access controls and user roles, for the application. Delegated development permissions are granular, so an admin can match them to the tasks the developer actually performs.",
+    "whyWrong": {
+      "1": "Tables & Forms grants access to model and layout file types, such as table columns, form layouts and list layouts.",
+      "2": "Manage Collaborators lets the developer invite and manage other users and groups as developers of the application.",
+      "3": "Delegated Admin grants every delegated development permission at once, far more than the developer needs."
+    },
+    "refs": [
+      {
+        "title": "Developer and deployment permissions (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/developer-permissions.html"
+      }
+    ]
+  },
+  {
+    "id": "6.2-003",
+    "objective": "6.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "An admin opens Manage Developers for a scoped application on an instance where no delegated development system properties have been changed. Which two deployment permissions are hidden until a system property is set to true? (Choose two.)",
+    "options": [
+      "Upgrade App",
+      "Publish To Update Set",
+      "Publish To App Repo",
+      "Manage Update Set",
+      "Publish To App Store"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "The update set deployment permissions are hidden by default. An admin shows them by setting com.snc.dd.publish_to_update_set_enabled and com.snc.dd.manage_update_set_enabled to true. Upgrade App, Publish To App Repo and Publish To App Store display by default. A user can't hold both Publish To Update Set and Manage Update Set.",
+    "whyWrong": {
+      "0": "Upgrade App displays by default; com.snc.dd.upgrade_app_enabled defaults to true.",
+      "2": "Publish To App Repo displays by default; com.snc.dd.publish_to_app_repo_enabled defaults to true.",
+      "4": "Publish To App Store displays by default; com.snc.dd.publish_to_app_store_enabled defaults to true."
+    },
+    "refs": [
+      {
+        "title": "Display or hide update set deployment permissions (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/display-or-hide-deployment-permissions.html"
+      },
+      {
+        "title": "Developer and deployment permissions (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/developer-permissions.html"
+      }
+    ]
+  },
+  {
+    "id": "6.2-004",
+    "objective": "6.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "The x_acme_fleet application is linked to a Git repository. A delegated developer on the app reports that no source control menu options appear when she works on it. What should the admin do?",
+    "options": [
+      "Add her personal Git account to the repository's credential record",
+      "Add her to the Team Development Code Reviewers group",
+      "Grant her the admin role so that the source control menu appears",
+      "Enable the Source Control permission for her in Manage Developers for x_acme_fleet"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "The Source Control developer permission grants a delegated developer full access to source control for one application scope. The source control menu is visible only to users who have the right permissions for the application they are working in. After the admin enables the permission in Manage Developers, the developer can use the source control menu options.",
+    "whyWrong": {
+      "0": "All developers on the instance share one set of repository credentials. Menu access comes from the developer's permissions, not from the credential.",
+      "1": "That group reviews changes pushed to a parent instance in Team Development. It does not give access to Git source control.",
+      "2": "Delegated development exists so that developers don't need the admin role. The Source Control permission is enough."
+    },
+    "refs": [
+      {
+        "title": "Assign source control permissions (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/delegated-dev-source-control.html"
+      }
+    ]
+  },
+  {
+    "id": "6.2-005",
+    "objective": "6.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "Application administration is enabled for the x_acme_payroll application. A system administrator who is not an application administrator of x_acme_payroll wants to add a delegated developer to it. What happens?",
+    "options": [
+      "Any user with the admin role can delegate developers, whatever the application administration setting",
+      "Only an application administrator of x_acme_payroll can delegate developers to it, so the system administrator can't",
+      "The developer is added, but needs approval from an application administrator first",
+      "The system administrator must first turn the application into a global application"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "When application administration is enabled for an application, only an application administrator of that application can delegate developers to it. When it is not enabled, an admin user can delegate developers. Application administrators do not have system admin privileges, so this keeps control of the app with its owners.",
+    "whyWrong": {
+      "0": "The admin role is enough only when application administration is not enabled for the target application.",
+      "2": "The docs describe no approval step. The system administrator simply cannot delegate developers to the application.",
+      "3": "Developer permissions are available only for scoped applications, so making the app global would not let anyone delegate developers to it."
+    },
+    "refs": [
+      {
+        "title": "Delegate development and deployment permissions to personnel (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/t_AddADeveloper.html"
+      },
+      {
+        "title": "Exploring Delegated Development (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/exploring-delegated-development.html"
+      }
+    ]
+  },
+  {
+    "id": "6.2-006",
+    "objective": "6.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "An admin wants to delegate development of a custom application to a non-admin user. The application was built years ago in the global scope. What should the admin expect?",
+    "options": [
+      "Delegation works the same for global and scoped applications",
+      "The user can be delegated, but only with the Delegated Admin permission",
+      "Developer permissions can't be set on it, because they are available only for scoped applications",
+      "The user gets developer permissions for every global application on the instance"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "The Manage Developers procedure notes that developer permissions are available only for scoped applications, not global ones. Delegated permissions are tied to one application scope. To delegate development of this app, it would have to be a scoped application.",
+    "whyWrong": {
+      "0": "The docs state that developer permissions are available only for scoped apps.",
+      "1": "Delegated Admin is itself a set of developer permissions, and developer permissions are not available for global applications.",
+      "3": "Delegated permissions are always application-specific and never cover every application on the instance."
+    },
+    "refs": [
+      {
+        "title": "Delegate development and deployment permissions to personnel (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/t_AddADeveloper.html"
+      }
+    ]
+  },
+  {
+    "id": "6.2-007",
+    "objective": "6.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "Change Management staff, who are not admins, must install and upgrade all of the company's applications on the QA instance, including first-time installations. What does ServiceNow recommend?",
+    "options": [
+      "Assign them the instance-specific deployment user roles on the QA instance, and leave production installations to a system administrator",
+      "Grant them the Upgrade App permission in Manage Developers for each application",
+      "Assign them the same deployment user roles on QA and production, so that the process is identical",
+      "Make them Delegated Admin on every application in the company application repository"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Deployment can be delegated in two ways: per application through Manage Developers, or with deployment user roles assigned per instance. The instance-level roles let non-admin users do first-time installations and upgrades of all applications for the instance's company. The docs advise assigning them only on non-production instances such as development or QA, and leaving production installations and upgrades to a system administrator.",
+    "whyWrong": {
+      "1": "Upgrade App is set per application and covers upgrading an app after it has been installed, not first-time installations of every company app.",
+      "2": "The docs warn against giving these roles on production. Installations there should stay with a system administrator.",
+      "3": "Delegated Admin is set per application on an instance, in Manage Developers. It is not a way to grant installation rights across all company applications."
+    },
+    "refs": [
+      {
+        "title": "Instance-specific deployment user roles (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/delegated_deployment_user_roles.html"
+      },
+      {
+        "title": "Delegated development and deployment (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/c_DelegatedDevelopment.html"
+      }
+    ]
+  },
+  {
+    "id": "6.2-008",
+    "objective": "6.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "In a Team Development environment, the parent instance has com.snc.teamdev.requires_codereview set to Yes. A developer pushes changes from a child instance. What happens to them?",
+    "options": [
+      "They are loaded on the parent at once, and reviewers are notified afterwards",
+      "They are rejected until the developer adds a reviewer to the push",
+      "They are held on the child instance until the developer requests a review there",
+      "They wait in the Awaiting Code Review stage until someone in the Team Development Code Reviewers group approves them"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Setting the code review property on the parent instance adds the Code Review Requests module and holds every change pushed to that instance in the Awaiting Code Review stage. The Team Development Code Review workflow can notify the Team Development Code Reviewers group. Approved changes are loaded, and rejected ones move to the Code Changes Rejected stage.",
+    "whyWrong": {
+      "0": "With the property set, changes are loaded only after approval.",
+      "1": "Reviews are done by the Team Development Code Reviewers group. A developer does not pick a reviewer for each push.",
+      "2": "The review happens on the parent instance after the push. The workflow starts when changes are pushed to the parent."
+    },
+    "refs": [
+      {
+        "title": "Enable a code review (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/team-development/t_EnableCodeReview.html"
+      },
+      {
+        "title": "Code review workflow (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/team-development/c_CodeReviewWorkflow.html"
+      }
+    ]
+  },
+  {
+    "id": "6.2-009",
+    "objective": "6.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A company uses Pipelines and Deployments in App Engine Management Center with the Developer Collaborator feature. A delegated developer should be able to send her app for review and deployment through the pipeline's approvals, without being able to publish it directly. Which deployment permission fits?",
+    "options": [
+      "Publish To App Repo",
+      "Submit for Deployment",
+      "Upgrade App",
+      "Manage Update Set"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Submit for Deployment lets a delegated developer submit the application for review and deployment. In Pipelines and Deployments, the request then goes through approvals for each environment, and deployment to production is tied to Change Management. The permission is available only with the Developer Collaborator feature and is not shown in Manage Developers.",
+    "whyWrong": {
+      "0": "Publish To App Repo lets the developer publish the application to the repository directly, without the pipeline's review.",
+      "2": "Upgrade App lets the developer upgrade the application after it has been installed on the current instance.",
+      "3": "Manage Update Set lets the developer create, preview and commit update sets, which is not a deployment request."
+    },
+    "refs": [
+      {
+        "title": "Developer and deployment permissions (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/developer-permissions.html"
+      },
+      {
+        "title": "Pipelines and Deployments workflow (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/app-engine-management-center/pipelines-deployments-workflow-vs2.html"
+      }
+    ]
+  },
+  {
+    "id": "6.2-010",
+    "objective": "6.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about delegated developers are true? (Choose two.)",
+    "options": [
+      "Permissions granted for one application give the developer no developer permissions in another application",
+      "Delegated Admin makes the user a system administrator for the instance",
+      "Delegated Admin grants all delegated development permissions for the application at once",
+      "Removing a developer in Manage Developers keeps the application roles they were given until an admin removes them by hand"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "Developer and deployment permissions are application-specific, so an admin must set them for each application. Delegated Admin is a shortcut that grants every delegated development permission for that application without selecting them one by one. Each permission grants system-managed roles, so system admins keep control and the user is never raised to system admin.",
+    "whyWrong": {
+      "1": "Delegated development never gives the system admin role. It assigns system-managed delegated development roles for one application.",
+      "3": "Removing a developer also removes the application roles associated with them."
+    },
+    "refs": [
+      {
+        "title": "Developer and deployment permissions (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/developer-permissions.html"
+      },
+      {
+        "title": "Remove a developer (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/delegated-development-and-deployment/t_RemoveADeveloper.html"
+      }
+    ]
+  }
+]

@@ -1,0 +1,298 @@
+[
+  {
+    "id": "6.1-001",
+    "objective": "6.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A team has finished testing a scoped application on its development instance. It must now be installed on the company's test and production instances, and the team wants each instance to install or upgrade to a specific published version. Which sharing method fits best?",
+    "options": [
+      "Publish the application to the ServiceNow Store",
+      "Push the changes to the parent instance with Team Development",
+      "Publish the application to the company application repository",
+      "Publish the application to an update set and email the XML file to the production admins"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "Publishing to the application repository makes the application available to all instances assigned to the same company, and the docs name moving an app to a test or production environment as its typical use. The repository keeps the version history, so each target instance can install or upgrade to a chosen version. It also resolves dependencies and protects instance-specific settings during installation.",
+    "whyWrong": {
+      "0": "The ServiceNow Store makes an application available to all ServiceNow customers. It is for sharing or selling apps to other companies, and only certified partners publish there.",
+      "1": "Team Development pushes developer changes to a parent instance in a team development environment. It is not the documented way to install a finished app on test and production.",
+      "3": "Publishing to an update set saves a version of the app, typically for compliance or backup. It gives no central version history that instances can install or upgrade from."
+    },
+    "refs": [
+      {
+        "title": "Application sharing (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_SharingApplications.html"
+      },
+      {
+        "title": "The ServiceNow Store and private application repositories (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/store-private-application-repositories.html"
+      }
+    ]
+  },
+  {
+    "id": "6.1-002",
+    "objective": "6.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "For an audit, a developer selects the Publish to Update Set related link on the Fleet Tracker application record and enters 2.1.0 as the version. What does the platform create?",
+    "options": [
+      "A completed update set named Fleet Tracker - 2.1.0 that holds the latest update of each application file",
+      "An update set in progress that becomes the current update set and records the developer's next changes",
+      "A new version of the application in the company application repository, available to all company instances",
+      "A retrieved update set on every instance that the development instance is connected to"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Publishing an application to an update set creates a new update set, copies the latest update of each application file into it and marks it Complete. When a version is entered, the update set is named <Application name> - <Version>, and the value is also saved in the application's Version field. The update set can then serve as a backup for auditing, or be retrieved or exported as XML to move the app to another instance.",
+    "whyWrong": {
+      "1": "The published update set is already marked Complete. It is a snapshot of the app's current files, not a container for future changes.",
+      "2": "Publishing to the application repository is a different related link (Publish to My Application Repository).",
+      "3": "Nothing is sent to other instances. Another instance must retrieve the update set, or load it from an exported XML file."
+    },
+    "refs": [
+      {
+        "title": "Publish an application to an Update Set (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/t_PublishApplicationsToAnUpdateSet.html"
+      }
+    ]
+  },
+  {
+    "id": "6.1-003",
+    "objective": "6.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "The source and target instances have no network connectivity, so an admin exported an application's completed update set as an XML file. What must the admin do on the target instance to install the application?",
+    "options": [
+      "Load the XML file with System Import Sets > Load Data, then run a transform map to create the application files",
+      "Import it from the Retrieved Update Sets list with Import Update Set from XML, then preview and commit the update set",
+      "Upload the XML file in the Application Manager, which installs it as a new application version",
+      "Open Local Update Sets, import the file and mark it as the current update set so its changes apply"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "An update set XML file is loaded from System Update Sets > Retrieved Update Sets with Import Update Set from XML. The upload becomes a retrieved update set in the Loaded state. The admin then previews it to find problems such as collisions or missing objects, resolves them, and commits it to apply the application files.",
+    "whyWrong": {
+      "0": "Import sets load data records into tables through transform maps. Update set XML files are loaded as retrieved update sets.",
+      "2": "The Application Manager installs applications and plugins from the Store and the application repository. It does not load update set XML files.",
+      "3": "An uploaded update set is recognized as a retrieved update set, not a local one. Making a local update set current only chooses where new changes are recorded."
+    },
+    "refs": [
+      {
+        "title": "Save an update set as a local XML file (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/system-update-sets/t_SaveAnUpdateSetAsAnXMLFile.html"
+      },
+      {
+        "title": "Preview a remote update set (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/system-update-sets/t_PreviewARemoteUpdateSet.html"
+      }
+    ]
+  },
+  {
+    "id": "6.1-004",
+    "objective": "6.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "An admin uses the Application Manager to install a licensed application that depends on other applications and plugins. Which two statements are true? (Choose two.)",
+    "options": [
+      "On a domain-separated instance, the admin should install the application from the domain whose users will use it",
+      "The admin can choose to install now, or schedule the installation for a later date and time",
+      "Only users with the admin role can install applications from the Application Manager",
+      "If a dependency is marked Needs to be procured from store, the admin must procure it and sync the Application Manager with the Store before continuing"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "When installing from the Application Manager, the admin picks a version, checks that every dependency can be installed or updated, and then installs now or schedules a start date and time. The application and its dependencies are then installed together. Dependencies marked Needs to be procured from store block the installation until they are procured and the Application Manager is synced with the ServiceNow Store.",
+    "whyWrong": {
+      "0": "On domain-separated instances, applications must be installed and updated from the global domain, and the installing user's record must also be in the global domain.",
+      "2": "The sn_appclient.app_client_user and sn_appclient.app_client_company_installer roles can also install applications and plugins."
+    },
+    "refs": [
+      {
+        "title": "Install an application or plugin (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/application-manager/installing-applications-in-application-manager.html"
+      }
+    ]
+  },
+  {
+    "id": "6.1-005",
+    "objective": "6.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A business rule in a custom scoped application calls a script include that belongs to another application. How does this affect installing the custom application on another instance?",
+    "options": [
+      "A developer must list the other application in the custom application's Dependencies related list by hand, or the reference is ignored",
+      "The script include is copied into the custom application so that it installs without the other application",
+      "The installation goes ahead, and the business rule logs an error at run time if the other application is missing",
+      "The platform records the dependency automatically, so it can check for the other application and prompt the admin to install it first"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "The platform tracks dependencies automatically, based on the components an application references outside its own scope, such as a script include from another app or an action from a spoke. They appear in the Dependencies related list on the application record. When the application is installed on another instance, the platform checks that the required components are present and prompts the admin to install any that are missing.",
+    "whyWrong": {
+      "0": "Dependencies are tracked automatically. The related list is where a developer can remove a dependency that is no longer referenced.",
+      "1": "A dependency is a reference to functionality another application provides. The referenced component stays in its own application.",
+      "2": "Dependency information exists so that the platform can verify required components before installation instead of letting the app fail later."
+    },
+    "refs": [
+      {
+        "title": "Dependencies for custom applications (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ApplicationDependencies.html"
+      }
+    ]
+  },
+  {
+    "id": "6.1-006",
+    "objective": "6.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A custom scoped application was installed on production from the company application repository. An admin finds a typo in one of its script includes. What is the supported way to fix it on production?",
+    "options": [
+      "Open the application in ServiceNow Studio on production and correct the script include there",
+      "Capture the correction in an update set on production so it can be backed out later",
+      "Fix the script include on the development instance, publish a new version and upgrade production to it",
+      "Use Repair in the Application Manager, which applies the latest code from the development instance"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "The application repository respects cross-scope access, so an application installed on production cannot be edited in ServiceNow Studio. It can only be updated by publishing a new version from development and installing that version on the target instance. The docs call this a key security control against unauthorized changes in production.",
+    "whyWrong": {
+      "0": "An application installed from the repository cannot be edited in Studio on production.",
+      "1": "Editing the installed app on production is not supported, and the docs warn against mixing update sets and the application repository for the same application.",
+      "3": "Repair returns an installed application to its original published state. It does not pull new code from a development instance."
+    },
+    "refs": [
+      {
+        "title": "The ServiceNow Store and private application repositories (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/store-private-application-repositories.html"
+      }
+    ]
+  },
+  {
+    "id": "6.1-007",
+    "objective": "6.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A team has always moved its custom application between instances with update sets, so the app sits in the Custom Applications [sys_app] table on every instance. The team now wants to upgrade it from the application repository, but the upgrade is not allowed. What does ServiceNow provide for this?",
+    "options": [
+      "A one-time Convert to Application Repository Mode related link, after which the app is no longer enabled for development on that instance",
+      "A Repair action in the Application Manager that switches the app to repository mode",
+      "An option to publish to the repository and to update sets at the same time, so both methods stay in sync",
+      "Nothing: the application must be uninstalled from every instance and rebuilt in a new scope"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Applications deployed with update sets live in the Custom Applications [sys_app] table, and the repository cannot upgrade them there. The Convert to Application Repository Mode related link does a one-time conversion that moves the app to the ServiceNow Store [sys_store_app] table, so it can be installed and upgraded from the repository. After conversion the app is no longer enabled for development on that instance, and for a scoped app its Customer Updates records are deleted.",
+    "whyWrong": {
+      "1": "Repair restores an installed app or plugin to its original state. It does not change how the app is deployed.",
+      "2": "The docs warn not to mix the application repository and update sets for the same application, because that can cause skipped changes, commit errors and version-tracking failures.",
+      "3": "The conversion exists exactly so that teams can move to the application repository without rebuilding the app."
+    },
+    "refs": [
+      {
+        "title": "Convert custom applications to upgrade from the application repository (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/application-repository-self-hosted/convert-custom-app-to-update-app-repo.html"
+      }
+    ]
+  },
+  {
+    "id": "6.1-008",
+    "objective": "6.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about publishing a scoped application to the company application repository are true? (Choose two.)",
+    "options": [
+      "By default, all of the company's instances are entitled to install the application as soon as it is published",
+      "Other ServiceNow customers can find and install the application once it is published",
+      "A delegated developer with the Publish To App Repo permission can publish it without the admin role",
+      "Self-hosted (on-premises) customers publish to the same ServiceNow application repository in the same way"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "After an application is published to the application repository, every company instance is entitled to it by default; entitlements can be narrowed in the repository. Publishing needs the admin role or a delegated developer with the Publish To App Repo permission. Each company sees and manages only the applications its own organization published.",
+    "whyWrong": {
+      "1": "The repository shows each organization only its own applications. Sharing with other companies is what the ServiceNow Store is for.",
+      "3": "The ServiceNow application repository isn't available for self-hosted customers. They have a separate documented process for air-gapped instances."
+    },
+    "refs": [
+      {
+        "title": "ServiceNow application repository (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/application-repository-self-hosted/app-repo.html"
+      },
+      {
+        "title": "Publish an application to the application repository (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/application-repository-self-hosted/t_PublishAppsToTheAppRepository.html"
+      }
+    ]
+  },
+  {
+    "id": "6.1-009",
+    "objective": "6.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A software company wants to sell its ServiceNow application to other ServiceNow customers through the ServiceNow Store. Which set of prerequisites must it meet before publishing?",
+    "options": [
+      "Build the app in any scope, publish it to the company application repository first, and get admin approval on the production instance",
+      "Build the app in a private application scope, join the Technology Partner Program, and have the app certified",
+      "Build the app in the global scope so every customer can reach it, and have each customer entitle their instances",
+      "Build the app in a private scope and publish it to an update set, which the Store imports"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "To publish to the ServiceNow Store, an application must be in a private application scope, the publisher must join the Technology Partner Program, and the application must be certified. The admin, or a delegated developer with the Publish To App Store permission, then uses the Publish to Store related link. Store applications are installed and updated by customers through the Application Manager.",
+    "whyWrong": {
+      "0": "The application repository shares apps only within one company and is not a step towards the Store. Scope and partner certification are the real requirements.",
+      "2": "Applications in the global scope cannot be published to the ServiceNow Store.",
+      "3": "Publishing to the Store uploads the current version of the application through the Publish to Store related link. Update sets are not part of it."
+    },
+    "refs": [
+      {
+        "title": "Publish an application to the ServiceNow Store (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/t_PublishAppsToTheServiceNowStore.html"
+      }
+    ]
+  },
+  {
+    "id": "6.1-010",
+    "objective": "6.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "An admin manages installed applications with the Application Manager. Which two statements are true? (Choose two.)",
+    "options": [
+      "Some applications and plugins can't be uninstalled after they have been installed",
+      "To undo accidental changes to a Store application's files, the admin must uninstall the application and install it again",
+      "Uninstalling an application always keeps its fields and data, and this can't be changed",
+      "Repair returns an application or plugin to its original state, for example after files were changed by mistake"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "Not every application can be uninstalled; the docs warn that some apps and plugins stay once installed. Repair returns an application or plugin to its original state without uninstalling and reinstalling it, which fixes accidental modifications or corrupted files. When uninstalling, clearing Retain fields and data also deletes the fields and metadata associated with the application.",
+    "whyWrong": {
+      "1": "Repair exists so that the admin does not have to uninstall and reinstall the application manually.",
+      "2": "Retain fields and data is a check box. Clearing it deletes the application's fields and metadata, which can also help when an app can't otherwise be uninstalled."
+    },
+    "refs": [
+      {
+        "title": "Repairing applications and plugins (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/application-manager/repairing-apps-app-manager.html"
+      },
+      {
+        "title": "Uninstall an application (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/application-manager/uninstall-application-app-mgr.html"
+      }
+    ]
+  }
+]

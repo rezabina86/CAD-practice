@@ -1,0 +1,302 @@
+[
+  {
+    "id": "6.3-001",
+    "objective": "6.3",
+    "type": "multi",
+    "pick": 3,
+    "stem": "A team wants to link its scoped application to a Git repository using the ServiceNow source control integration. Which three are requirements? (Choose three.)",
+    "options": [
+      "The user who links the application has the admin role",
+      "Each developer on the instance has a separate credential record for the repository",
+      "The application has its own Git repository",
+      "The instance doing the linking is a non-production instance with network access to the repository",
+      "The application is linked from the production instance, so the repository always matches what users run"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "To link an application to source control, the user needs the admin role, the non-production instance needs network access to the Git repository, each application must be in its own repository, and the repository credentials must grant read and write access. All developers on the instance then share that single set of credentials. Source control integration is not supported on production instances; applications reach production through the application repository or an update set.",
+    "whyWrong": {
+      "1": "All application developers on the instance share a single set of credentials per repository.",
+      "4": "Source control integration does not support linking, importing or managing applications on a production instance."
+    },
+    "refs": [
+      {
+        "title": "Source control integration in ServiceNow Studio (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/source-control-integration.html"
+      },
+      {
+        "title": "Link an app to source control in ServiceNow Studio (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/link-app-to-source-control.html"
+      }
+    ]
+  },
+  {
+    "id": "6.3-002",
+    "objective": "6.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "An admin links an application to a GitHub repository over HTTPS. The GitHub account uses multi-factor authentication. Which credential setup does ServiceNow recommend?",
+    "options": [
+      "An SSH Private Key credential that stores the GitHub account password",
+      "A Basic Auth credential that stores a personal access token limited to read and write access on the repository",
+      "A separate credential for each developer, so that every commit is made with that developer's own Git account",
+      "A Basic Auth credential that stores the account password, with the developer entering the MFA passkey at each commit"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "For the HTTPS protocol, the link needs a credential record of the Basic Auth type; SSH needs an SSH Private Key credential. The docs recommend generating a personal access token for the integration to use instead of a password and MFA passkey, and restricting the token to read and write access on the repository. All developers on the instance then share this one credential.",
+    "whyWrong": {
+      "0": "An SSH Private Key credential is for the SSH protocol and holds a private key, not a password.",
+      "2": "All application developers on the instance share a single set of credentials per repository. Commit authors are taken from each user's email address.",
+      "3": "The docs recommend a personal access token precisely so that the integration does not depend on a password and MFA passkey."
+    },
+    "refs": [
+      {
+        "title": "Link an app to source control in ServiceNow Studio (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/link-app-to-source-control.html"
+      }
+    ]
+  },
+  {
+    "id": "6.3-003",
+    "objective": "6.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "An application is linked to source control. Which two operations can be done directly in the Git repository, as well as from ServiceNow Studio? (Choose two.)",
+    "options": [
+      "Create a branch",
+      "Stash local changes",
+      "Create a tag",
+      "Apply remote changes to the instance",
+      "Import the application from source control"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "Most source control operations run from within the platform, but creating branches and tags can also be done directly in the Git repository. Operations that change the application on the instance, such as stashing local changes, applying remote changes and importing an application, run from ServiceNow Studio.",
+    "whyWrong": {
+      "1": "Stashing saves changes made on the instance and removes them from the working branch, so it runs from ServiceNow Studio.",
+      "3": "Applying remote changes updates the instance's copy of the application to match the repository, so it runs from ServiceNow Studio.",
+      "4": "Importing creates a local copy of the application on a non-production instance, so it runs from ServiceNow Studio."
+    },
+    "refs": [
+      {
+        "title": "Source control operations in ServiceNow Studio (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/source-control-operations-in-sn-studio.html"
+      }
+    ]
+  },
+  {
+    "id": "6.3-004",
+    "objective": "6.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer edits several application XML files directly in the linked Git repository instead of on the instance. What happens during the next source control operation on the instance?",
+    "options": [
+      "The changes are applied without checks, because the repository is the source of truth",
+      "The platform discards every file changed outside the instance and restores the last version committed from the instance",
+      "The checksum no longer matches, so the platform validates and sanitizes the files, logging what it does, and aborts if a system application file fails XML schema validation",
+      "The platform moves the external changes to a new branch so that a developer can review them"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "The integration stores a checksum.txt file in the repository to detect changes made outside ServiceNow Studio. When the checksums match, validation is skipped. When they don't, the files are validated and sanitized: unsupported files and folders are removed and each action is written to the upgrade log. If a system application file such as a dictionary record fails XML schema validation, all source control operations are aborted; a failing non-system file only skips the current operation.",
+    "whyWrong": {
+      "0": "Changes made outside the instance are validated and sanitized whenever the checksum does not match.",
+      "1": "Editing application files outside ServiceNow Studio is supported in a limited way. Valid edits are kept; only unsupported content is removed.",
+      "3": "The integration does not create branches on its own. Changed files are validated and sanitized as part of the operation."
+    },
+    "refs": [
+      {
+        "title": "Source control integration in ServiceNow Studio (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/source-control-integration.html"
+      }
+    ]
+  },
+  {
+    "id": "6.3-005",
+    "objective": "6.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer has changed several files of a linked application but isn't ready to commit them. She wants to set the changes aside, pull the latest version from the repository, and bring her changes back afterwards. What should she do?",
+    "options": [
+      "Stash the local changes, pull from the repository, then apply the stash",
+      "Discard the local changes, pull from the repository, then redo the changes by hand",
+      "Create a tag for her changes, pull from the repository, then switch to the tag",
+      "Edit the repository configuration to point at a new branch, then pull from the repository"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Stashing saves local changes and removes them from the working branch, so the developer can pull the latest version and come back to the work later. Applying the stash restores the changes and checks for conflicts; a stash that is no longer needed can be deleted. She then commits as usual to add the changes to the repository.",
+    "whyWrong": {
+      "1": "Discarded changes are permanently deleted and can't be recovered.",
+      "2": "A tag marks a version that already exists in the repository. It does not save uncommitted changes.",
+      "3": "The repository configuration holds connection details such as the URL, branch and credential. Editing it does not save local work."
+    },
+    "refs": [
+      {
+        "title": "Stash local changes (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/sns-sc-stash-local-changes.html"
+      },
+      {
+        "title": "Manage stashed changes (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/sns-sc-manage-stashed-changes.html"
+      }
+    ]
+  },
+  {
+    "id": "6.3-006",
+    "objective": "6.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "Three developers work on the same linked application on one development instance, and each has uncommitted changes. One of them switches branches and chooses Discard local changes. What happens?",
+    "options": [
+      "Only his own uncommitted changes are deleted, because each commit is tied to the developer's email address",
+      "The discarded changes are kept in a stash for 30 days in case they are needed again",
+      "The switch is blocked until the other two developers commit their changes",
+      "All local changes to the application on the instance are permanently deleted, including the other developers' work"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Discarding permanently deletes all local changes before switching branches, and discarded changes cannot be recovered. Because all application developers share the repository credentials, there is no way to discard only one user's changes. Stashing the local changes instead keeps them so they can be merged or discarded later.",
+    "whyWrong": {
+      "0": "Developers share one set of repository credentials, so discarding can't be limited to one user's changes.",
+      "1": "Discarded changes are gone. Stash local changes is the separate option that keeps them.",
+      "2": "The docs describe no such block; that is why they warn developers to take care when discarding."
+    },
+    "refs": [
+      {
+        "title": "Create versions and branches in Git (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/sns-sc-create-versions-branches-git.html"
+      }
+    ]
+  },
+  {
+    "id": "6.3-007",
+    "objective": "6.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A team is about to release version 2.0 of a linked application. It wants a permanent marker for exactly this version, so that months later it can start a hotfix line from it while development continues on the main branch. What should the team do?",
+    "options": [
+      "Create a tag for version 2.0 now, and later create a branch based on that tag",
+      "Create a branch named 2.0 now and keep committing new work to it",
+      "Stash the version 2.0 changes so that they can be applied again later",
+      "Publish version 2.0 to an update set, then import the update set into the repository later"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "A tag permanently links to a specific version of an application, while branches let a team maintain several versions at the same time. When creating a branch, a developer can base it on an existing tag, so the hotfix branch starts from exactly the tagged 2.0 version. The new branch is created in the remote repository and the application switches to it.",
+    "whyWrong": {
+      "1": "A branch keeps moving as new work is committed to it, so it would no longer point at exactly version 2.0.",
+      "2": "A stash holds uncommitted local changes temporarily. It is not a marker for a released version.",
+      "3": "Update sets are a separate way to move applications. They are not imported into a Git repository."
+    },
+    "refs": [
+      {
+        "title": "Create versions and branches in Git (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/sns-sc-create-versions-branches-git.html"
+      },
+      {
+        "title": "Source control integration in ServiceNow Studio (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/source-control-integration.html"
+      }
+    ]
+  },
+  {
+    "id": "6.3-008",
+    "objective": "6.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "During which two source control operations can the platform show the Resolve Conflicts window for a linked application? (Choose two.)",
+    "options": [
+      "Pulling (applying) changes from the remote repository",
+      "Creating a tag",
+      "Applying stashed changes",
+      "Editing the repository configuration"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "Conflicts arise when remote or stashed changes touch the same application file as the local version. A pull fetches and applies the remote changes and identifies conflicts; applying a stash also checks for them. In the Resolve Conflicts window, the developer can take or discard the stashed version of every file at once, or merge field by field.",
+    "whyWrong": {
+      "1": "Creating a tag marks the current version in the repository. It applies no changes to the instance, so nothing can conflict.",
+      "3": "Editing the repository configuration only changes connection details such as the URL, branch, MID Server and credential."
+    },
+    "refs": [
+      {
+        "title": "Resolve conflicts (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/sns-sc-resolving-conflicts.html"
+      },
+      {
+        "title": "Pull changes from a repository (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/sns-sc-pull-changes-from-repository.html"
+      }
+    ]
+  },
+  {
+    "id": "6.3-009",
+    "objective": "6.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer commits changes from ServiceNow Studio. Some of her changes did not create records in the Customer Updates [sys_update_xml] table. She selects her tracked files and leaves the option to include untracked changes at its base-system default. What is committed?",
+    "options": [
+      "Every change in the application, because commits always include untracked changes",
+      "Nothing, because a commit fails when untracked changes exist",
+      "Only the untracked changes, because tracked changes are already in update sets",
+      "Only the updates she selected; the untracked changes are left out"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "The glide.sourcecontrol.default_commit_mode property sets the default, and its base-system value is exclude_untracked, which commits only the updates the user selects. Selecting the option to include changes not tracked in sys_update_xml switches to include_untracked, which can cost performance. Commits always include untracked changes when an app is first linked, when a linked app is published from Studio, and when selective commit mode is disabled.",
+    "whyWrong": {
+      "0": "Untracked changes are always included only in special cases such as the first link or publishing from Studio. A normal commit uses exclude_untracked by default.",
+      "1": "Untracked changes don't block a commit; they are simply left out in exclude_untracked mode.",
+      "2": "Tracked updates that the user selects are exactly what a commit sends to the repository."
+    },
+    "refs": [
+      {
+        "title": "Commit changes to a repository (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/servicenow-studio-classic/sns-sc-commit-changes-to-repository.html"
+      }
+    ]
+  },
+  {
+    "id": "6.3-010",
+    "objective": "6.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "An application is linked to source control. Usually the team publishes new versions from App Engine Studio, but this time an admin publishes version 1.4.0 with the Publish related link on the application record. What happens in source control?",
+    "options": [
+      "The current state of the application is committed and a 1.4.0 tag is created, as when publishing from App Engine Studio",
+      "A 1.4.0 branch is created in the repository",
+      "The application is published, but no source control commit or tag is created",
+      "Publishing is blocked until the admin unlinks the application from source control"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "Publishing from App Engine Studio commits the application's current state, including untracked and uncommitted changes, and creates a source control tag for the new version, so the repository matches what was published. Publishing a new version outside App Engine Studio, for example from the sys_app Publish related link, creates no commit and no tag.",
+    "whyWrong": {
+      "0": "The commit and tag are created only when the linked application is published from App Engine Studio.",
+      "1": "Publishing never creates a branch. From App Engine Studio it creates a tag; from the record's related link it creates nothing in source control.",
+      "3": "The docs say a linked app can be published outside App Engine Studio; it just gets no commit or tag."
+    },
+    "refs": [
+      {
+        "title": "Publish an app from App Engine Studio when linked to source control (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/app-engine-studio/publish-application.html"
+      }
+    ]
+  }
+]
