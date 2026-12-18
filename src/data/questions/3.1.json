@@ -1,0 +1,470 @@
+[
+  {
+    "id": "3.1-001",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "In the NeedIt application, admins have the x_acme_needit.admin role. They must also get everything that x_acme_needit.user grants (its modules and access controls), without anyone having to assign both roles to each admin. What should the developer do?",
+    "options": [
+      "Add x_acme_needit.admin to the Roles field of every module and access control that lists x_acme_needit.user",
+      "Mark x_acme_needit.admin as an elevated privilege role",
+      "Open the x_acme_needit.admin role and add x_acme_needit.user to its Contains Roles related list",
+      "Open the x_acme_needit.user role and add x_acme_needit.admin to its Contains Roles related list"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "Roles can contain other roles. When x_acme_needit.user is added to the Contains Roles related list of x_acme_needit.admin, every user with the admin role inherits the access granted by the user role. Access granted to the user role later is passed on automatically, so the security stays in one place.",
+    "whyWrong": {
+      "0": "This would work at first, but every new module or access control would need the admin role added by hand. Containing the role does the same job once.",
+      "1": "Elevated privilege only means users must manually elevate to the role. It does not give the role any other role's access.",
+      "3": "This is the wrong direction. Users with x_acme_needit.user would then inherit the admin role's access."
+    },
+    "refs": [
+      {
+        "title": "Add role to existing role (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_AddARoleToAnExistingRole.html"
+      },
+      {
+        "title": "Create a role (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_CreateARole.html"
+      }
+    ]
+  },
+  {
+    "id": "3.1-002",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A custom HR application stores sensitive case data. The HR operations lead must administer the application's records and settings, but must not get access to the rest of the instance. Which approach follows ServiceNow guidance?",
+    "options": [
+      "Create an application-specific admin role, such as x_acme_hr.admin, with only what the lead needs, and assign it to the lead",
+      "Assign the admin role, because only admin users can administer an application",
+      "Assign the security_admin role, because it is meant for sensitive data",
+      "Assign the impersonator role so that the lead can act as the HR managers when needed"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "The admin role gives access to all system features, functions and data, regardless of security constraints, so ServiceNow advises against assigning it when a more targeted role is available. For an area with sensitive data, create a custom admin role for that application and give it to an authorised person. This keeps the principle of least privilege.",
+    "whyWrong": {
+      "1": "The admin role opens the whole instance, the opposite of what is required. A custom application admin role is the recommended alternative.",
+      "2": "security_admin is an elevated role for changing access controls and High Security Settings. It does not administer an application's records.",
+      "3": "Impersonation is for testing as another user. Acting as other people to do daily work is not a way to grant access."
+    },
+    "refs": [
+      {
+        "title": "Configure personas and roles (App Engine Studio) (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/app-engine-studio/aes-personas-roles.html"
+      },
+      {
+        "title": "Assign user role (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_AssignARoleToAUser.html"
+      }
+    ]
+  },
+  {
+    "id": "3.1-003",
+    "objective": "3.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A developer builds the Facilities application on the development instance, creates the Facilities Requesters group there and assigns it the x_acme_fac.requester role. The application is then installed on production from the application repository. Which two of these are installed on production with the application? (Choose two.)",
+    "options": [
+      "The Facilities Requesters group and its members",
+      "The x_acme_fac.requester role record",
+      "The roles assigned to users on the development instance",
+      "The roles set in the Roles field of the application's modules"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "Roles and modules are application files, so they are part of the application and are installed with it, including the roles a module requires. User and group administration is not part of an application's files. Groups, group members and role assignments must be set up on the target instance.",
+    "whyWrong": {
+      "0": "Groups are not application files. Installing the application on another instance does not create or update groups.",
+      "2": "Adding a role to a user is user administration, not an application file. The installation does not update user records on the target instance."
+    },
+    "refs": [
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      }
+    ]
+  },
+  {
+    "id": "3.1-004",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "The NeedIt Users group has the x_acme_needit.user role. The NeedIt Admins group has the x_acme_needit.admin role, and its Parent field is set to NeedIt Users. Fred is a member of NeedIt Admins only. Which statement is true?",
+    "options": [
+      "Fred has only x_acme_needit.admin, because roles are not passed between groups",
+      "Fred has both roles, and he is also a member of NeedIt Users",
+      "Fred has only x_acme_needit.user, because a child group takes its parent's roles instead of its own",
+      "Fred has both roles, but he is not a member of NeedIt Users"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "A child group inherits the roles of its parent group, so members of NeedIt Admins get x_acme_needit.user as well as x_acme_needit.admin. Group membership is not inherited: members of the child group are not members of the parent. For example, Fred does not appear when a task assigned to NeedIt Users is assigned to a person.",
+    "whyWrong": {
+      "0": "A group with a parent inherits the parent group's roles, so Fred also gets x_acme_needit.user.",
+      "1": "Only roles are inherited. Members of the child group are not members of the parent group.",
+      "2": "The child group keeps its own roles and adds its parent's roles."
+    },
+    "refs": [
+      {
+        "title": "Create a user group (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_CreateAGroup.html"
+      },
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      }
+    ]
+  },
+  {
+    "id": "3.1-005",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "Beth has the x_acme_fac.requester role only because she is a member of the Facilities Requesters group. She has moved to another department and must lose the role. An administrator opens her user record but cannot remove the role from the Roles related list. What should the administrator do?",
+    "options": [
+      "Elevate to security_admin, then delete the role from her user record",
+      "Remove Beth from the Facilities Requesters group",
+      "Delete the x_acme_fac.requester role record",
+      "Remove x_acme_fac.requester from the Facilities Requesters group's Roles related list"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "A user inherits roles from all groups they belong to. A role that comes from a group can't be deleted from the user record. The user must be removed from the group instead. Assigning roles to groups makes this easy: when a user changes groups, their roles change with them.",
+    "whyWrong": {
+      "0": "Elevation does not change this rule. A role inherited from a group can only be removed by removing the user from the group.",
+      "2": "Deleting the role would remove it from every user and break every module and access control that uses it.",
+      "3": "This would take the role away from every member of the group, not just Beth."
+    },
+    "refs": [
+      {
+        "title": "Assign user role (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_AssignARoleToAUser.html"
+      },
+      {
+        "title": "Assign a group role (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_AssignRoleToGroup.html"
+      }
+    ]
+  },
+  {
+    "id": "3.1-006",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "The Submit Request module requires the x_acme_fac.requester role, and its application menu has no role restriction. While Beth is logged in, an administrator adds x_acme_fac.requester to her user record. Beth refreshes the page, but the module still does not appear. What is the most likely reason?",
+    "options": [
+      "The role must be marked as an elevated privilege role before it can show modules",
+      "The role must also be added to the application menu's Roles field",
+      "A newly assigned role takes effect only in a new session, so Beth must log out and log in again",
+      "Roles assigned directly to users don't control navigation; only group roles do"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "When a user is assigned a new role, it takes effect only after the user logs in with a new session. If the user is logged in when their roles change, they may need to log out and log back in before the new access works.",
+    "whyWrong": {
+      "0": "Elevated privilege makes a role harder to use, because users must elevate to it manually. It is not needed for module visibility.",
+      "1": "An active application menu with no roles is visible to all users, so the menu is not what hides the module.",
+      "3": "Roles can be assigned directly to users as well as through groups. Both kinds grant access."
+    },
+    "refs": [
+      {
+        "title": "Assign user role (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_AssignARoleToAUser.html"
+      },
+      {
+        "title": "Create a role (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_CreateARole.html"
+      }
+    ]
+  },
+  {
+    "id": "3.1-007",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "An administrator creates a new role, x_acme_fac.auditor, and assigns it to Beth. Beth logs out and logs in again, but she sees no new application menus or modules. Why?",
+    "options": [
+      "A new role grants no access until it is added to applications, modules or access controls, or it contains other roles",
+      "The role's Requires Subscription field must be set to Yes before the role grants access",
+      "New roles become active only after the instance cache is flushed",
+      "Beth must elevate to the role from the user menu every time she logs in"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "A new role doesn't have access to any application or module until other roles are added to it, or it is added to the applications and modules it should open. Once access is granted to the role, every user and group with the role gets it.",
+    "whyWrong": {
+      "1": "Requires Subscription is about licensing: it marks whether users with the role need a subscription. It does not switch access on.",
+      "2": "There is no cache step. The role simply has not been given any access yet.",
+      "3": "Only roles marked as elevated privilege need manual elevation, and that wasn't done here."
+    },
+    "refs": [
+      {
+        "title": "Create a role (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_CreateARole.html"
+      },
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      }
+    ]
+  },
+  {
+    "id": "3.1-008",
+    "objective": "3.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about the security_admin role in the base system are true? (Choose two.)",
+    "options": [
+      "It is the only base system role that requires elevated privilege",
+      "The System Administrator (admin) user has it active as soon as they log in",
+      "After elevation, it lasts for the rest of the user session and is removed at logout or session timeout",
+      "It is the role that lets an administrator impersonate other users"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "In the base system, security_admin is the only role with elevated privilege. It lets users create and change access controls and change High Security Settings. Elevated roles are not active at login: the user must elevate to them, and the role lasts only for that user session.",
+    "whyWrong": {
+      "1": "Because security_admin requires elevating privileges, the admin user does not have it at login. They must elevate first.",
+      "3": "Impersonation is granted by the admin or impersonator role, not by security_admin."
+    },
+    "refs": [
+      {
+        "title": "Elevated privilege roles (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/c_ElevatedPrivilege.html"
+      },
+      {
+        "title": "Security_admin role (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/security-admin-role.html"
+      }
+    ]
+  },
+  {
+    "id": "3.1-009",
+    "objective": "3.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about granting privileged roles are true? (Choose two.)",
+    "options": [
+      "A user with the admin role can grant security_admin without elevating",
+      "To grant security_admin, a user needs the admin role and must first elevate to security_admin",
+      "A user who has only the user_admin role cannot grant the admin role",
+      "A user with the user_admin role can add any user to a group that contains the admin role"
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "explanation": "To grant the admin role, the granting user must have the admin role too, so user_admin alone is not enough. To grant security_admin, the granting user must have admin and must elevate to security_admin first. The same protection applies to groups: non-admin users can't add users to a group that contains the admin role.",
+    "whyWrong": {
+      "0": "A user with only the admin role cannot grant security_admin. They must elevate to security_admin first.",
+      "3": "Non-admin users can't add a user to a group that contains the admin role. Otherwise the group would be a way around the rule."
+    },
+    "refs": [
+      {
+        "title": "Elevated privilege roles (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/c_ElevatedPrivilege.html"
+      },
+      {
+        "title": "Assign user role (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_AssignARoleToAUser.html"
+      }
+    ]
+  },
+  {
+    "id": "3.1-010",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "Role A and role B are both marked as elevated privilege roles, and role A contains role B. A user who is assigned both roles elevates to role A. Does the user now have role B's privileges?",
+    "options": [
+      "Yes, because a role always passes on the roles it contains",
+      "Yes, but only after the user logs out and logs in again",
+      "No, because elevated roles cannot contain other roles",
+      "No, the user must also elevate to role B"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "To use an elevated role, the role must be assigned to you and you must manually elevate to that specific role. This is true even if you have already elevated to another elevated role that contains it. So after elevating to A, the user must still elevate to B.",
+    "whyWrong": {
+      "0": "Normal contained roles are passed on, but elevated roles are an exception: each one needs its own elevation.",
+      "1": "Logging out removes elevated roles. It does not grant them.",
+      "2": "Elevated roles can contain other elevated roles. The documentation uses exactly this example."
+    },
+    "refs": [
+      {
+        "title": "Elevated privilege roles (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/c_ElevatedPrivilege.html"
+      }
+    ]
+  },
+  {
+    "id": "3.1-011",
+    "objective": "3.1",
+    "type": "multi",
+    "pick": 2,
+    "stem": "An administrator impersonates Beth to test the Facilities application. Which two statements about impersonation are true? (Choose two.)",
+    "options": [
+      "The administrator doesn't need Beth's password",
+      "The administrator keeps their own roles and adds Beth's roles to them",
+      "The impersonation continues after the administrator logs out and logs in again",
+      "Actions taken during impersonation are recorded as if Beth performed them"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "Impersonation lets a user with the admin or impersonator role use the instance as another authenticated user, without knowing that user's password. The administrator sees exactly the same menus and modules as Beth, and every action is recorded as if Beth did it. Impersonation ends when the administrator impersonates someone else or the session ends.",
+    "whyWrong": {
+      "1": "During impersonation the administrator sees and does only what Beth can, which is what makes it useful for testing.",
+      "2": "Logging out ends the session, and that ends the impersonation."
+    },
+    "refs": [
+      {
+        "title": "Impersonating users (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/c_ImpersonateAUser.html"
+      },
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      }
+    ]
+  },
+  {
+    "id": "3.1-012",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A QA analyst must test the Facilities application as different requesters, but must not get the admin role. Which base system role lets the analyst impersonate users?",
+    "options": [
+      "user_admin",
+      "impersonator",
+      "security_admin",
+      "itil"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "The impersonator role allows a user to impersonate other users, but not admin users. It is the role required to use Impersonate User from the user menu, so testers can check what other users see without having full admin rights.",
+    "whyWrong": {
+      "0": "user_admin is for administering users, groups and roles. It does not grant impersonation.",
+      "2": "security_admin is the elevated role for access controls and High Security Settings, not impersonation.",
+      "3": "itil is the base technician role for incidents, problems and changes."
+    },
+    "refs": [
+      {
+        "title": "Base system roles (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/r_BaseSystemRoles.html"
+      },
+      {
+        "title": "Impersonate a user (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/t_ImpersonateAUserInUI16.html"
+      }
+    ]
+  },
+  {
+    "id": "3.1-013",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer restricts some Facilities modules to x_acme_fac.manager. Logged in as the System Administrator, the developer still sees every module and wants to check what requesters see. What should the developer do?",
+    "options": [
+      "Nothing: the administrator's navigator shows what requesters see",
+      "Change the modules' Order values and reload the navigator",
+      "Impersonate a test user who has only x_acme_fac.requester, then check the navigator",
+      "Enable Debug Security Rules and open the Facilities menu"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "An administrator's own session is not a good test of role restrictions: as the developer just saw, the administrator sees modules that a requester can't. Impersonating a user shows the instance exactly as that user sees it, with the same menus and modules. ServiceNow recommends keeping several test accounts, for example an end user, a technician and an admin, for this kind of testing.",
+    "whyWrong": {
+      "0": "The administrator sees modules that requesters can't, so this proves nothing about requester access.",
+      "1": "Order only sets where a module appears in the list. It has nothing to do with who can see it.",
+      "3": "Debug Security Rules shows how access controls on records and fields are evaluated. It does not show module visibility."
+    },
+    "refs": [
+      {
+        "title": "Impersonating users (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/user-administration/c_ImpersonateAUser.html"
+      },
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      }
+    ]
+  },
+  {
+    "id": "3.1-014",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer creates a Facility Request table in the x_acme_fac scope. In the Controls section, Create access controls is selected, and the developer types x_acme_fac.request_user, a role that doesn't exist yet, in the User role field. What happens when the table is saved?",
+    "options": [
+      "A role with that name is created, and the table's new access controls require it",
+      "The save fails, because only an existing role can be selected",
+      "The name is saved as text only, and no access controls are created until the role exists",
+      "The role is created, but the new access controls let every authenticated user in"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "The User role field accepts an existing role or the name of a new one, which is then created. Create access controls generates basic security rules for the table that require this role. By default only users with the table's role can create, read, update and delete its records.",
+    "whyWrong": {
+      "1": "The User role field accepts a new name and creates the role dynamically.",
+      "2": "The role and the access controls are created together when the table is saved.",
+      "3": "The generated access controls require the table's user role. They don't grant access to everyone."
+    },
+    "refs": [
+      {
+        "title": "Create a table (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/table-administration-and-data-management/t_CreateATable.html"
+      },
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      }
+    ]
+  },
+  {
+    "id": "3.1-015",
+    "objective": "3.1",
+    "type": "single",
+    "pick": 1,
+    "stem": "In the NeedIt application (scope x_acme_needit), a developer creates a Role application file and enters admin in the Suffix field. What is the role's Name?",
+    "options": [
+      "admin",
+      "x_acme_needit.admin",
+      "x_acme_needit_admin",
+      "u_needit_admin"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "When a role is created in a scoped application, the Suffix is appended to the application scope to form the Name, separated by a dot. Here that gives x_acme_needit.admin. This naming keeps the application's roles apart from roles in other scopes and from base system roles.",
+    "whyWrong": {
+      "0": "Only the suffix was entered. The scope is added in front of it automatically.",
+      "2": "Table names use underscores (x_acme_needit_needit), but role names separate the scope and the suffix with a dot.",
+      "3": "The u_ prefix is used for custom tables and fields in the global scope, not for scoped roles."
+    },
+    "refs": [
+      {
+        "title": "Securing Applications Against Unauthorized Users (Developer learning module)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_securingapps_australia_roles%2Cnew_to_servicenow&module=learning+plan"
+      }
+    ]
+  }
+]
