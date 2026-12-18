@@ -1,0 +1,446 @@
+[
+  {
+    "id": "3.3-001",
+    "objective": "3.3",
+    "type": "multi",
+    "pick": 3,
+    "stem": "A user has the admin role but has never been granted the itil role. Which three of these calls return true for that user? (Choose three.)",
+    "options": [
+      "gs.hasRole('itil') in a business rule",
+      "g_user.hasRoleExactly('itil') in a client script",
+      "g_user.hasRole('itil') in a client script",
+      "gs.hasRoleExactly('itil') in a business rule",
+      "g_user.hasRoleFromList('itil, maint') in a client script"
+    ],
+    "answer": [
+      0,
+      2,
+      4
+    ],
+    "explanation": "Most role checks treat admin as passing every role check. Server-side gs.hasRole() returns true for users with the admin role, and the client-side g_user.hasRole() and g_user.hasRoleFromList() return true if the user has the role (or one in the list) or the admin role. Only g_user.hasRoleExactly() checks for the named role itself, so an admin without itil gets false.",
+    "whyWrong": {
+      "1": "g_user.hasRoleExactly() returns true only if the user actually has the specified role. It does not let admin pass, so it returns false here.",
+      "3": "GlideSystem has no hasRoleExactly() method, in either the global or the scoped API. hasRoleExactly() exists only on the client-side g_user object, so this call fails instead of returning true."
+    },
+    "refs": [
+      {
+        "title": "GlideUser - Client",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/c_GlideUserAPI.html"
+      },
+      {
+        "title": "GlideSystem - Scoped",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideSystemScopedAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-002",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A business rule in the global scope must let a user continue if they have either the itil role or the x_acme_fleet.dispatcher role. Which single call does that check?",
+    "options": [
+      "gs.hasRole('itil') && gs.hasRole('x_acme_fleet.dispatcher')",
+      "gs.getUser().getRoles('itil, x_acme_fleet.dispatcher')",
+      "gs.hasRoleInGroup('itil', 'x_acme_fleet.dispatcher')",
+      "gs.hasRole('itil, x_acme_fleet.dispatcher')"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "In the global GlideSystem API, hasRole() takes a comma-separated list of roles and returns true if the current user has at least one of them, or has the admin role. One call therefore covers \"either role\". The scoped hasRole() is documented with a single role parameter, so in a scoped app check each role separately.",
+    "whyWrong": {
+      "0": "Joining two hasRole() calls with && requires the user to have both roles, not either one.",
+      "1": "getRoles() takes no parameters. It returns the list of all the user's roles; it does not test for specific roles.",
+      "2": "hasRoleInGroup() checks whether the user has one role within a specific group, passed as the group's record or sys_id. It does not test two roles."
+    },
+    "refs": [
+      {
+        "title": "GlideSystem - Global",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideSystemAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-003",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "An onLoad client script shows an information banner only when g_user.hasRole('snc_internal') returns true. Internal users who have no other roles never see the banner. What is the cause?",
+    "options": [
+      "snc_internal is a default role, and g_user.hasRole() leaves default roles out unless its includeDefaults argument is true",
+      "g_user is available only in UI policy scripts, not in client scripts",
+      "g_user.hasRole() only checks roles that the user gets through group membership",
+      "Client scripts must check roles with gs.hasRole() instead of g_user"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "The client-side role methods (hasRole, hasRoleExactly, hasRoleFromList and hasRoles) take an optional includeDefaults flag. It decides whether default roles such as snc_internal and snc_external are included in the check, and it defaults to false. To test for snc_internal, call g_user.hasRole('snc_internal', true).",
+    "whyWrong": {
+      "1": "The g_user object is available in client-side scripts in general, including client scripts and UI policies.",
+      "2": "g_user.hasRole() checks the user's roles however they were granted. It has no restriction to group roles.",
+      "3": "gs is the server-side GlideSystem object, so it isn't available in client scripts. Client scripts use g_user."
+    },
+    "refs": [
+      {
+        "title": "GlideUser - Client",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/c_GlideUserAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-004",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A scoped script must list only the roles that were granted directly to the current user. It must leave out inherited roles and roles the user gets from group membership. Which call returns that list?",
+    "options": [
+      "gs.getUser().getRoles()",
+      "gs.getUser().getUserRoles()",
+      "gs.getUser().getMyGroups()",
+      "g_user.hasRoles()"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "getUserRoles() returns the roles explicitly granted to the user. Unlike getRoles(), it does not return inherited roles or roles acquired from group membership. Both are GlideUser methods, reached through gs.getUser(), and both are available in scoped applications.",
+    "whyWrong": {
+      "0": "getRoles() returns every role available to the user: explicitly granted, inherited and acquired through group membership.",
+      "2": "getMyGroups() returns the user's active groups, not roles. It is also global only; there is no scoped equivalent.",
+      "3": "g_user.hasRoles() is a client-side method that returns true or false depending on whether the user has any role. It doesn't return a list and can't run in a server script."
+    },
+    "refs": [
+      {
+        "title": "GlideUser - Scoped",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideUserScopedAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-005",
+    "objective": "3.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two calls are available to a server script in a scoped application? (Choose two.)",
+    "options": [
+      "gs.getUser().getMyGroups()",
+      "gs.hasRoleInGroup('itil', groupGR)",
+      "gs.getUser().isMemberOf('Fleet Managers')",
+      "gs.getUserNameByUserID('abel.tuter')",
+      "gs.isInteractive()"
+    ],
+    "answer": [
+      2,
+      4
+    ],
+    "explanation": "Scoped scripts use the scoped GlideSystem and GlideUser APIs, which include fewer methods than the global ones. Scoped GlideUser includes isMemberOf(), and scoped GlideSystem includes isInteractive(). Methods such as getMyGroups(), hasRoleInGroup() and getUserNameByUserID() exist only in the global API.",
+    "whyWrong": {
+      "0": "getMyGroups() is a global GlideUser method. The API reference says there is no scoped equivalent.",
+      "1": "hasRoleInGroup() appears only in the global GlideSystem API; scoped GlideSystem has no such method.",
+      "3": "getUserNameByUserID() appears only in the global GlideSystem API; scoped GlideSystem has no such method."
+    },
+    "refs": [
+      {
+        "title": "GlideUser - Scoped",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideUserScopedAPI.html"
+      },
+      {
+        "title": "GlideUser - Global",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/GUserAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-006",
+    "objective": "3.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A script include in the global scope uses gs.getUser().isMemberOf() to decide whether the current user may approve a request. Which two statements about this method are true? (Choose two.)",
+    "options": [
+      "It accepts either the group's name or the group's sys_id",
+      "It returns true for a parent group when the user is a member only of one of its child groups",
+      "It also evaluates inactive groups",
+      "Its stricter companion, isExplicitMemberOf(), is also available in scoped applications",
+      "It returns an iterator of all groups the user belongs to"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "explanation": "isMemberOf() takes the sys_id or the name of a group and evaluates only active groups. It returns true for a parent group when the user belongs to one of its child groups. To return true only when the user is a direct member of that group, global scripts can use isExplicitMemberOf(), which has no scoped equivalent.",
+    "whyWrong": {
+      "2": "The API reference says only active groups are evaluated by isMemberOf().",
+      "3": "isExplicitMemberOf() is a global GlideUser method. The API reference says there is no scoped equivalent.",
+      "4": "isMemberOf() returns true or false. getMyGroups() is the method that returns an iterator of the user's groups."
+    },
+    "refs": [
+      {
+        "title": "GlideUser - Global",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/GUserAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-007",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A server script must find active Work Order records whose Assigned to reference field points to the current user. Which value should it pass to addQuery('assigned_to', …)?",
+    "options": [
+      "gs.getUserName()",
+      "gs.getUserDisplayName()",
+      "gs.getUserID()",
+      "gs.getUser()"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "A reference field stores the sys_id of the referenced record, so the query needs the current user's sys_id. gs.getUserID() returns it, and the API reference uses exactly this pattern to find incidents assigned to the current user. gs.getUser().getID() returns the same value.",
+    "whyWrong": {
+      "0": "getUserName() returns the user name, such as abel.tuter, not the sys_id that the reference field stores.",
+      "1": "getUserDisplayName() returns the user's name field, such as Abel Tuter, not the sys_id.",
+      "3": "getUser() returns a GlideUser object for the current user, not a sys_id string."
+    },
+    "refs": [
+      {
+        "title": "GlideSystem - Scoped",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideSystemScopedAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-008",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A before query business rule hides confidential records from users who lack x_acme_hr.manager. It should filter only sessions where a person signed in normally. An integration that retrieves records through SOAP must not be filtered. Which condition should the rule add?",
+    "options": [
+      "gs.isMobile()",
+      "gs.isLoggedIn()",
+      "gs.getUser().hasRole('admin')",
+      "gs.isInteractive()"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "gs.isInteractive() returns true when the session is interactive, such as a user who logs in normally. It returns false for a non-interactive session, such as a SOAP request that retrieves data. The API reference shows it combined with a hasRole() check in a query restriction.",
+    "whyWrong": {
+      "0": "isMobile() tells whether the request comes from a mobile device. It doesn't tell an interactive login from a web service call.",
+      "1": "isLoggedIn() tells whether the current user is logged in. It says nothing about how the session started, so it doesn't separate interactive logins from web service requests.",
+      "2": "Checking for admin tests the user's role, not the kind of session. The integration user would still be filtered unless it had admin."
+    },
+    "refs": [
+      {
+        "title": "GlideSystem - Scoped",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideSystemScopedAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-009",
+    "objective": "3.3",
+    "type": "multi",
+    "pick": 2,
+    "stem": "An onLoad client script hides the Salary field unless g_user.hasRole('x_acme_hr.manager') returns true. Which two statements about this approach are true? (Choose two.)",
+    "options": [
+      "Client-side security is the easiest security to break, so it must not be the only protection for sensitive data",
+      "The access control engine evaluates the check, so Debug Security Rules shows why the field was hidden",
+      "Client scripts apply to forms, so the field must also be protected by server-side means such as access controls to cover lists and other access paths",
+      "g_user.hasRole() returns false for admins unless they hold x_acme_hr.manager explicitly",
+      "Because the role check runs in the browser, the field's value is never sent to the browser"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "ServiceNow's Securing Applications course warns that client-side security is the easiest to break and must not protect sensitive data. Client scripts and UI policies act on forms only (onCellEdit scripts aside), so data must also be controlled elsewhere, for example with access controls. For the highest level of security, the course recommends access controls.",
+    "whyWrong": {
+      "1": "Scripted security, client-side or server-side, is not part of the Debug Security Rules module. It must be debugged on its own.",
+      "3": "g_user.hasRole() returns true if the user has the specified role or the admin role.",
+      "4": "Hiding a field with a client script happens after the form, including the field's value, is loaded in the browser. That is why it isn't real protection."
+    },
+    "refs": [
+      {
+        "title": "Securing Applications (developer course)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=course&identifier=app_store_learnv2_securingapps_australia_securing_applications&module=course"
+      },
+      {
+        "title": "Client script design and processing",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/scripts/client-script-best-practices.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-010",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A read access control on the x_acme_hr_case table uses a script. Only the user named in the case's Employee reference field (u_employee) should pass. Which script does that?",
+    "options": [
+      "answer = current.getValue('u_employee') == gs.getUserName();",
+      "answer = g_user.userID == current.getValue('u_employee');",
+      "answer = current.getValue('u_employee') == gs.getUserID();",
+      "current.u_employee = gs.getUserID();"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "An access control script runs on the server and must give a true or false result, by setting the answer variable or by evaluating to true or false. It can use current. The Employee reference field holds a sys_id, so it must be compared with gs.getUserID(). Both the script and the access control's other conditions must pass.",
+    "whyWrong": {
+      "0": "gs.getUserName() returns the login name, such as abel.tuter, which never equals the sys_id stored in a reference field.",
+      "1": "g_user is the client-side GlideUser object. Access control scripts run on the server, where g_user isn't available.",
+      "3": "This line assigns the current user to the field instead of setting answer. It changes the record's value and doesn't give a true or false result."
+    },
+    "refs": [
+      {
+        "title": "Configure an ACL",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-security/access-control/t_CreateAnACLRule.html"
+      },
+      {
+        "title": "Securing Applications (developer course)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=course&identifier=app_store_learnv2_securingapps_australia_securing_applications&module=course"
+      }
+    ]
+  },
+  {
+    "id": "3.3-011",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer restricts which Work Order records users can see with a before query business rule that calls gs.hasRole(). While impersonating a test user with security rule debugging on, the developer finds no debug entry that explains the missing records. Why?",
+    "options": [
+      "Before query business rules run only for users with the admin role",
+      "Security that is scripted outside access controls is not part of security rule debugging, so it must be debugged on its own",
+      "gs.hasRole() always returns true while a user is being impersonated",
+      "Debug Security Rules shows only client-side role checks"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "The Securing Applications course explains that neither client-side nor server-side scripts are part of the Debug Security Rules module. When security is scripted outside access controls, for example in a business rule, it must be debugged independently. That is one reason the course recommends access controls for the highest level of security.",
+    "whyWrong": {
+      "0": "Before query business rules run for any user's query on the table. Nothing limits them to admins.",
+      "2": "Impersonation makes role checks run as the impersonated user, which is why it is used to test security. hasRole() doesn't return true regardless.",
+      "3": "Debug Security Rules reports access control evaluation. Client-side role checks are not part of it either."
+    },
+    "refs": [
+      {
+        "title": "Securing Applications (developer course)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=course&identifier=app_store_learnv2_securingapps_australia_securing_applications&module=course"
+      }
+    ]
+  },
+  {
+    "id": "3.3-012",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A scoped script include builds a summary of Incident records for a custom page. It must include a record's Short description only when the current user's access controls allow them to read that field. Which check fits?",
+    "options": [
+      "grIncident.short_description.canRead()",
+      "gs.hasRole('read')",
+      "g_user.hasRole('itil')",
+      "grIncident.short_description.getDisplayValue() != ''"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "The server-side GlideElement API has canRead(), canWrite() and canCreate(). They indicate whether the current user's permissions allow the operation on the field, so a script can honor access controls itself. The API reference uses short_description.canRead() inside a GlideRecord loop for exactly this.",
+    "whyWrong": {
+      "1": "read is an operation, not a role. hasRole() checks role names and has nothing to do with field access controls.",
+      "2": "g_user is client-side and can't be used in a script include. A role check also doesn't evaluate the field's access controls.",
+      "3": "A script can read field values regardless of the user's access controls, so a non-empty value proves nothing about permission."
+    },
+    "refs": [
+      {
+        "title": "GlideElement - Scoped",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideElementScopedAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-013",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "Abel Tuter's user record has the User ID abel.tuter. A script running as Abel logs gs.getUser().getName(). What is logged?",
+    "options": [
+      "Abel Tuter",
+      "Abel's sys_id, a 32-character string",
+      "Abel",
+      "abel.tuter"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Despite its name, GlideUser getName() returns the user ID, or login name, of the current user. getDisplayName() returns the display name, and getID() returns the sys_id. On GlideSystem, the matching methods are getUserName(), getUserDisplayName() and getUserID().",
+    "whyWrong": {
+      "0": "Abel Tuter is the display name, returned by getDisplayName() or gs.getUserDisplayName().",
+      "1": "The sys_id is returned by getID() or gs.getUserID().",
+      "2": "The first name alone is returned by getFirstName()."
+    },
+    "refs": [
+      {
+        "title": "GlideUser - Scoped",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideUserScopedAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-014",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "A before query business rule in a scoped application must limit Vendor Invoice records to those whose Company reference field matches the current user's company. Which line fits?",
+    "options": [
+      "current.addQuery('company', gs.getUser().getCompanyID());",
+      "current.addQuery('company', gs.getUser().getDisplayName());",
+      "current.addQuery('company', g_user.company);",
+      "current.addQuery('company', gs.getUserID());"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "GlideUser getCompanyID() returns the sys_id of the current user's company, which is the value a Company reference field stores. Reading it from gs.getUser() avoids a slower GlideRecord query on the user record. Scoped GlideUser includes this method.",
+    "whyWrong": {
+      "1": "getDisplayName() returns the user's display name, not a company sys_id.",
+      "2": "g_user is client-side and isn't available in business rules. It also has no company property.",
+      "3": "gs.getUserID() returns the user's own sys_id, which never matches a company record."
+    },
+    "refs": [
+      {
+        "title": "GlideUser - Scoped",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideUserScopedAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.3-015",
+    "objective": "3.3",
+    "type": "single",
+    "pick": 1,
+    "stem": "On an instance where role masking and role delegation are in use, a user's roles can change during a session. A script must check whether the current user holds x_acme_fleet.dispatcher. Which approach does the GlideUser API reference recommend?",
+    "options": [
+      "Search the list returned by gs.getUser().getRoles()",
+      "Call gs.getUser().hasRole('x_acme_fleet.dispatcher')",
+      "Query the sys_user_has_role table with GlideRecord for the user's sys_id",
+      "Search the list returned by gs.getUser().getUserRoles()"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "The GlideUser hasRole() reference notes that hasRole() should be used instead of getRoles() if any session-related role changes occur, like role masking or role delegation. hasRole() reflects the session's current roles. A GlideUser call is also faster than querying user records with GlideRecord.",
+    "whyWrong": {
+      "0": "The API reference specifically advises against getRoles() for this when session-related role changes such as masking or delegation occur.",
+      "2": "GlideUser exists so that scripts don't need slower GlideRecord queries for user information, and the API reference recommends hasRole() for this case.",
+      "3": "getUserRoles() returns only explicitly granted roles, so it misses roles the user inherits or gets from groups."
+    },
+    "refs": [
+      {
+        "title": "GlideUser - Global",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/GUserAPI.html"
+      }
+    ]
+  }
+]
