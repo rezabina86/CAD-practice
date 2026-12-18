@@ -1,0 +1,460 @@
+[
+  {
+    "id": "4.2-001",
+    "objective": "4.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A scoped app's script closes tasks that are 14 days overdue, with 14 hard-coded in the script. The business expects the number to change. Which two benefits come from moving the value into an application property? (Choose two.)",
+    "options": [
+      "Changing a property value has no performance cost, so properties suit values that change many times a day.",
+      "An administrator can change the value without editing the script.",
+      "The value becomes available to client scripts automatically through g_form.",
+      "No new version of the application has to be tested, published and installed to change the behaviour.",
+      "The property is encrypted, so its value is hidden from administrators."
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "Application properties are configurable parameters that change an application's behaviour. With a hard-coded value, a change means editing the code, then testing, publishing and installing a new application version on every instance. With a property, an administrator changes the value and the script reads it with gs.getProperty().",
+    "whyWrong": {
+      "0": "Every property change flushes caches, which has a high performance cost. Properties are for values that rarely change.",
+      "2": "Properties are read on the server, for example with gs.getProperty(). g_form has no method that reads them.",
+      "4": "A normal property is not encrypted. Read and write roles control who can access it."
+    },
+    "refs": [
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      },
+      {
+        "title": "Add a system property (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/t_AddAPropertyUsingSysPropsList.html"
+      }
+    ]
+  },
+  {
+    "id": "4.2-002",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "In Studio, a developer in the scoped application x_acme_needit creates a System Property with the suffix auto_close_days. What is the property's name?",
+    "options": [
+      "x_acme_needit.auto_close_days",
+      "auto_close_days",
+      "u_auto_close_days",
+      "glide.x_acme_needit.auto_close_days"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "When you create an application property in a scoped app, you enter only the suffix. The Name is created automatically as <scope>.<suffix>, so the property belongs to the app's namespace. Scripts read it with that full name, for example gs.getProperty('x_acme_needit.auto_close_days').",
+    "whyWrong": {
+      "1": "The scope prefix is added automatically. Scoped application properties are named <scope>.<suffix>.",
+      "2": "The u_ prefix belongs to custom tables and fields created in the global scope, not to scoped application properties.",
+      "3": "Platform properties often start with glide., but that prefix is not added to application properties."
+    },
+    "refs": [
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      }
+    ]
+  },
+  {
+    "id": "4.2-003",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A server-side script in x_acme_needit runs:\nvar days = gs.getProperty('x_acme_needit.notice_days', 5);\nNo property named x_acme_needit.notice_days exists on the instance. What is the value of days?",
+    "options": [
+      "null",
+      "undefined, and the script throws an error",
+      "5, the alternate value passed as the second argument",
+      "An empty string"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "Scoped gs.getProperty(key, alt) returns the property's value, or the alternate value if the property is not found. Passing a sensible default protects the script when a property is missing, for example on an instance where it was never created.",
+    "whyWrong": {
+      "0": "Because an alternate value is given, getProperty returns it instead of null.",
+      "1": "getProperty doesn't throw for a missing property. It returns the alternate value.",
+      "3": "An empty string would mean that the property exists with no value. Here it doesn't exist, so the alternate value is returned."
+    },
+    "refs": [
+      {
+        "title": "GlideSystem - Scoped API: getProperty() and setProperty() (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideSystemScopedAPI.html"
+      },
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      }
+    ]
+  },
+  {
+    "id": "4.2-004",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A true|false property x_acme_needit.send_reminders has the value false. A script contains:\nif (gs.getProperty('x_acme_needit.send_reminders')) {\n  sendReminders();\n}\nWhat happens, and why?",
+    "options": [
+      "Reminders are not sent, because getProperty returns the Boolean false.",
+      "Reminders are sent, because property values are stored and returned as strings, and the non-empty string 'false' is truthy.",
+      "The script fails, because true|false properties can only be read in a business rule.",
+      "Reminders are not sent, because getProperty returns null for true|false properties."
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "All property values are stored as strings, whatever the property's type. A true|false property returns 'true' or 'false' as strings, not Booleans. In JavaScript any non-empty string is truthy, so this test always passes. Compare explicitly instead: gs.getProperty('x_acme_needit.send_reminders') == 'true'.",
+    "whyWrong": {
+      "0": "getProperty returns a string, so the value is 'false', not the Boolean false.",
+      "2": "gs.getProperty() works in any server-side script, not only in business rules.",
+      "3": "A property that exists returns its stored string value, here 'false'."
+    },
+    "refs": [
+      {
+        "title": "Add a system property (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/t_AddAPropertyUsingSysPropsList.html"
+      }
+    ]
+  },
+  {
+    "id": "4.2-005",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer has created a System Property Category named NeedIt Properties and added the app's properties to it. Which module configuration opens the category as a properties page?",
+    "options": [
+      "Link type List of Records on the System Property [sys_properties] table, filtered to names that start with x_acme_needit.",
+      "Link type Single Record, pointing at the NeedIt Properties category record.",
+      "Link type Script (from Arguments:), calling gs.getProperty() for each property.",
+      "Link type URL (from Arguments:) with system_properties_ui.do?sysparm_title=NeedIt Properties&sysparm_category=NeedIt Properties"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "A category's properties page is only reachable through a module. The module uses the URL (from Arguments:) link type, with system_properties_ui.do and the category name in sysparm_category, plus an optional sysparm_title. By convention the module is called Properties, sits near the end of the app menu, and is restricted to the app's admin role.",
+    "whyWrong": {
+      "0": "This opens a list of property records to edit one at a time, not the category's single properties page.",
+      "1": "This opens the category record's own form, not the rendered properties page.",
+      "2": "A module doesn't render a properties page by calling getProperty(). The page comes from system_properties_ui.do."
+    },
+    "refs": [
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      },
+      {
+        "title": "Create a system properties module (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/t_CreatingAPropertiesModule.html"
+      }
+    ]
+  },
+  {
+    "id": "4.2-006",
+    "objective": "4.2",
+    "type": "multi",
+    "pick": 3,
+    "stem": "A developer wants administrators of a scoped app to manage all of its properties on one page in the app's menu. Which three steps are part of the usual approach? (Choose three.)",
+    "options": [
+      "Create a System Property Category for the application.",
+      "Build a UI page with a Jelly form that saves values to sys_properties.",
+      "Add each property to the category through the property's Categories related list.",
+      "Create a business rule on sys_properties that copies values into the app's own tables.",
+      "Create a module that opens the category's properties page, restricted to the app's admin role."
+    ],
+    "answer": [
+      0,
+      2,
+      4
+    ],
+    "explanation": "The usual approach has four parts: create a System Property Category, create the properties, add them to the category and set their order, then create a Properties module. The category provides the page layout and a Save button, and the module makes the page reachable from the application menu.",
+    "whyWrong": {
+      "1": "The platform's system_properties_ui.do page renders the category, so no custom UI page is needed.",
+      "3": "Scripts read properties directly with gs.getProperty(), so there is no need to copy values elsewhere."
+    },
+    "refs": [
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      }
+    ]
+  },
+  {
+    "id": "4.2-007",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "Only users with the x_acme_needit.admin role should be able to change the value of the property x_acme_needit.auto_close_days. Which field on the System Property record controls this?",
+    "options": [
+      "Private",
+      "Ignore cache",
+      "Write roles",
+      "Choices"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "Every system property has Read roles and Write roles fields, which define the roles that can read the property and the roles that can change it. Application properties usually give both to the application's admin role, so that only app administrators manage the settings.",
+    "whyWrong": {
+      "0": "Private excludes the property from update sets. It doesn't control who can change the value.",
+      "1": "Ignore cache decides which server-side caches are flushed when the value changes.",
+      "3": "Choices defines the values offered for a choice list property, not who can set them."
+    },
+    "refs": [
+      {
+        "title": "Add a system property (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/t_AddAPropertyUsingSysPropsList.html"
+      },
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      }
+    ]
+  },
+  {
+    "id": "4.2-008",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "An administrator changes a system property's value. On the System Property record, the Ignore cache check box is cleared, which is the default. What does the system do?",
+    "options": [
+      "It flushes the sys_properties cache and all other server-side caches, so every cache gets the current value.",
+      "It flushes nothing, and nodes keep the old value until the instance restarts.",
+      "It flushes only the sys_properties cache and keeps the old value in the other server-side caches.",
+      "It stores the new value only in the administrator's session, so other users keep seeing the old value."
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Property values are kept in server-side caches, and changing a value always flushes the cache for the sys_properties table. With Ignore cache cleared, the system also flushes all other server-side caches, so every cache gets the current value. Selecting Ignore cache flushes only the sys_properties cache. That avoids the performance cost, and it fits properties that change more than monthly and are stored only in sys_properties.",
+    "whyWrong": {
+      "1": "A change always flushes at least the sys_properties cache. No restart is needed.",
+      "2": "This is what happens when Ignore cache is selected, not when it is cleared.",
+      "3": "System properties are instance-wide settings, not session values."
+    },
+    "refs": [
+      {
+        "title": "Add a system property (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/t_AddAPropertyUsingSysPropsList.html"
+      }
+    ]
+  },
+  {
+    "id": "4.2-009",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "An integration needs to store the time of its last successful sync, and the value changes every few minutes. A developer suggests storing it in an application property. What is the best advice?",
+    "options": [
+      "Use a property and select Private, so the frequent changes aren't captured in update sets.",
+      "Use a property and update it with gs.setProperty(), because setProperty avoids cache flushes.",
+      "Use a property of type integer, because numeric properties aren't cached.",
+      "Store it in a custom table, because every property change flushes caches, and properties should hold values that rarely change."
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "System properties store configuration that rarely or never changes. Each change flushes the cache to keep all nodes in sync, which has a high performance cost for several minutes and can cause an outage if it happens too often. The docs say not to use a property for values that change more than once or twice a month; use a custom table instead.",
+    "whyWrong": {
+      "0": "Private only keeps the property out of update sets. Every change would still flush caches.",
+      "1": "gs.setProperty() causes a system-wide cache flush, so it makes the problem worse.",
+      "2": "All property values are stored as strings and cached, whatever their type."
+    },
+    "refs": [
+      {
+        "title": "Add a system property (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/t_AddAPropertyUsingSysPropsList.html"
+      },
+      {
+        "title": "GlideSystem - Scoped API: getProperty() and setProperty() (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideSystemScopedAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "4.2-010",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "The property x_acme_needit.external_endpoint holds a different URL on the development, test and production instances. The team moves changes with update sets and doesn't want the development value to overwrite production. What should they do?",
+    "options": [
+      "Select Ignore cache on the property.",
+      "Select Private on the property, so that it is excluded from update sets.",
+      "Add the admin role to the property's Read roles.",
+      "Leave the property's Description empty, so update sets skip it."
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Setting a property to Private excludes it from update sets. This stops settings in one instance from overwriting values in another, which is useful when development, test and production need different values.",
+    "whyWrong": {
+      "0": "Ignore cache only affects which caches are flushed when the value changes.",
+      "2": "Read roles control who can read the property. They don't stop it travelling in update sets.",
+      "3": "The Description is shown on the properties page and has no effect on update sets."
+    },
+    "refs": [
+      {
+        "title": "Add a system property (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/t_AddAPropertyUsingSysPropsList.html"
+      },
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      }
+    ]
+  },
+  {
+    "id": "4.2-011",
+    "objective": "4.2",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A script in a scoped app calls gs.setProperty('x_acme_needit.last_run', value). Which two statements about this call are correct? (Choose two.)",
+    "options": [
+      "The method sets the property only if the property is within the script's scope.",
+      "The method can be called from a client script to update the property from the browser.",
+      "The new value takes effect only after the application is published again.",
+      "Each call causes a system-wide cache flush, so it should not be used for values that change often.",
+      "Each call creates a new version of the application."
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "Scoped gs.setProperty() sets a property only if the property is within the script's scope. Each call causes a system-wide cache flush, and performance can suffer while the caches rebuild. The developer training advises using it with extreme caution and setting property values manually. Values that change often belong in a table, not in sys_properties.",
+    "whyWrong": {
+      "1": "gs is a server-side API. Client scripts can't call gs.setProperty().",
+      "2": "Property values are data and take effect at once. Publishing an application is not involved.",
+      "4": "Setting a property value doesn't create an application version."
+    },
+    "refs": [
+      {
+        "title": "GlideSystem - Scoped API: getProperty() and setProperty() (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideSystemScopedAPI.html"
+      },
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      }
+    ]
+  },
+  {
+    "id": "4.2-012",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "A choice list property has this Choices value:\nLow=1,Medium=7,High=14\nAn administrator selects Medium on the properties page. What does gs.getProperty() return for this property?",
+    "options": [
+      "'Medium'",
+      "7, as a number",
+      "'7', as a string",
+      "'Medium=7'"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "In the Choices field, label=value pairs separate the label shown in the list from the value that is saved. Selecting Medium saves 7 in the property's Value field. All property values are stored as strings, so gs.getProperty() returns '7'.",
+    "whyWrong": {
+      "0": "Medium is only the label shown to the administrator. The saved value is the part after the equals sign.",
+      "1": "Property values are always returned as strings.",
+      "3": "Only the value part is saved, not the whole label=value pair."
+    },
+    "refs": [
+      {
+        "title": "Add a system property (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/platform-administration/t_AddAPropertyUsingSysPropsList.html"
+      }
+    ]
+  },
+  {
+    "id": "4.2-013",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "An onLoad client script on the NeedIt form must show a message that uses the value of x_acme_needit.advance_notice_days. What is a suitable way to get the value to the client?",
+    "options": [
+      "Call gs.getProperty() directly in the client script.",
+      "Read the property with gs.getProperty() in a display business rule, put it in g_scratchpad, and read g_scratchpad in the client script.",
+      "Call g_form.getProperty('x_acme_needit.advance_notice_days') in the client script.",
+      "Add the property to a System Property Category, because category properties are sent to every form automatically."
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "gs.getProperty() is a server-side GlideSystem method that works in any server-side script. A display business rule runs on the server before the form is sent to the browser, and its g_scratchpad object passes information to client scripts. Reading the property there and putting it in g_scratchpad makes the value available without an extra server call.",
+    "whyWrong": {
+      "0": "gs (GlideSystem) is not available in client scripts.",
+      "2": "GlideForm has no getProperty() method for system properties.",
+      "3": "A category only lays out the properties page for administrators. It doesn't send values to forms."
+    },
+    "refs": [
+      {
+        "title": "Classic business rules: global variables such as g_scratchpad (Australia)",
+        "url": "https://www.servicenow.com/docs/r/australia/build-workflows/business-rules-classic/c_BusinessRules.html"
+      },
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      }
+    ]
+  },
+  {
+    "id": "4.2-014",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "On an application's properties page, which a Properties module opens from a System Property Category, what text explains each property to the administrator?",
+    "options": [
+      "The property's Name, such as x_acme_needit.auto_close_days",
+      "The category's Title",
+      "The module's Hint",
+      "The property's Description"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "Each property's Description is shown on the application properties page as the explanation next to its value field. Write the Description as a clear sentence, such as 'Number of days a NeedIt task is overdue before it closes automatically'. The category's Title appears once at the top of the page.",
+    "whyWrong": {
+      "0": "The Name identifies the property for scripts. The page shows the Description to explain it.",
+      "1": "The Title is shown once at the top of the page, not for each property.",
+      "2": "A module's hint appears in the application navigator, not on the properties page."
+    },
+    "refs": [
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      }
+    ]
+  },
+  {
+    "id": "4.2-015",
+    "objective": "4.2",
+    "type": "single",
+    "pick": 1,
+    "stem": "On a properties page, the developer wants the auto-close property to appear before the notice-days property. At the moment, the two appear in an unpredictable order. What should the developer change?",
+    "options": [
+      "Give each property a different Order value in the Properties related list of the System Property Category.",
+      "Rename the properties so that their names sort alphabetically.",
+      "Change the Order field on the Properties module.",
+      "Re-create the properties in the wanted sequence, because the page lists them by creation date."
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "All application properties start with an Order value of 100 in the category, and when the values are equal ServiceNow chooses the order. Edit the Order values in the Properties related list of the System Property Category so that each property has a unique value.",
+    "whyWrong": {
+      "1": "Names don't control the order on the page. The Order value in the category does.",
+      "2": "A module's Order places the module in the application menu. It doesn't affect the properties on the page.",
+      "3": "Creation date doesn't set the order. The category's Order values do."
+    },
+    "refs": [
+      {
+        "title": "Developer Site: Application Properties learning module (Australia)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=learning-module&identifier=app_store_learnv2_automatingapps_australia_application_properties&module=course"
+      }
+    ]
+  }
+]
