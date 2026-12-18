@@ -435,3 +435,54 @@ button.link {
   padding-top: 0.5rem;
   border-top: 1px solid var(--line);
 }
+
+/* Stats */
+h3 {
+  font-size: 1rem;
+  margin-top: 2rem;
+}
+
+th {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+tr.domain td {
+  font-weight: 600;
+}
+
+td.indent {
+  padding-left: 1rem;
+}
+
+td .secondary {
+  min-height: 2.75rem;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+/* Backup */
+button.secondary.bad {
+  color: var(--bad);
+}
+
+button.primary.danger {
+  background: var(--bad);
+  color: var(--bg);
+}
+
+.confirm-box {
+  margin-top: 1rem;
+  /* scrolled into view above the fixed tab bar */
+  scroll-margin-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+.confirm-box p {
+  margin-top: 0;
+}
