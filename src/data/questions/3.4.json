@@ -1,0 +1,434 @@
+[
+  {
+    "id": "3.4-001",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A partner publishes a scoped application to the ServiceNow Store. Customers' auditors must be able to read the logic of its TaxCalculator script include, but no one on a customer instance may change it. Which protection policy should the partner set on the script include?",
+    "options": [
+      "None",
+      "Protected",
+      "Read-only",
+      "Accessible from: This application scope only"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "The script include protection policy decides whether someone can view or edit the script include after the application is installed on their instance. Read-only lets other developers see the script logic but not change it. Protected hides it completely, and None allows customization.",
+    "whyWrong": {
+      "0": "None lets anyone read and edit the installed script include, so customers could change it.",
+      "1": "Protected prevents customers from seeing the contents of the script, so auditors couldn't read the logic.",
+      "3": "Accessible from controls which application scopes can call the script include at runtime. It doesn't decide whether people can view or edit its code."
+    },
+    "refs": [
+      {
+        "title": "Script protection policy",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ScriptProtectionPolicy.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-002",
+    "objective": "3.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Which two statements about the Protection policy field on a script include are true? (Choose two.)",
+    "options": [
+      "With Protected, customers who download the script include cannot see the contents of its Script field",
+      "The protection policy is set once on the application record and applies to every file in the application",
+      "With None, anyone can read and edit the script include after downloading or installing it",
+      "With Read-only, customers can change the script but cannot delete the record",
+      "With Protected, the script is stored in plain text and only hidden on the form"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "Protection policy is a field on the Script Include form. None allows anyone to read and edit the downloaded or installed script include. Read-only allows reading but not changing script values. Protected gives intellectual property protection: customers can't see the Script field, and the script is encrypted in memory so it can't be seen in plain text.",
+    "whyWrong": {
+      "1": "Protection policy is set on each script include, in the Protection policy field of the Script Include form, not once for the whole application.",
+      "3": "Read-only allows anyone to read the values, but no one can change script values on the instance that downloads or installs it.",
+      "4": "The docs say a Protected script is encrypted in memory to prevent unauthorized users from seeing it in plain text."
+    },
+    "refs": [
+      {
+        "title": "Script includes",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/scripts/c_ScriptIncludes.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-003",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "An administrator customized an application file that ships with the ServiceNow platform. A later upgrade designates that file as Read-only. What happens to the customized file?",
+    "options": [
+      "The upgrade overwrites the customization and makes the file Read-only",
+      "The file keeps the Write protection policy, so the customization stays and can still be changed",
+      "The file becomes Read-only, but the customization is kept",
+      "The upgrade stops until the customization is reverted"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "To protect customizations, the upgrade process skips changes to customer-updated records. A modified file that is later designated Read-only keeps the default protection policy of Write, so the customer keeps their changes and can keep modifying the file. If the file is reverted to its baseline state, it inherits the new Read-only policy.",
+    "whyWrong": {
+      "0": "Upgrades skip customer-updated records rather than overwriting them.",
+      "2": "The customized file doesn't take on the Read-only policy. It keeps Write until it is reverted to baseline.",
+      "3": "Upgrades don't stop for customized files. They skip changes to customer-updated records and carry on."
+    },
+    "refs": [
+      {
+        "title": "Application file protection policy",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ProtectingApplicationFiles.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-004",
+    "objective": "3.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A server script in the x_acme_hr scope must call the FleetUtils script include, which belongs to the x_acme_fleet application. Which two conditions are needed? (Choose two.)",
+    "options": [
+      "FleetUtils has Glide AJAX enabled selected",
+      "FleetUtils has Accessible from set to All application scopes",
+      "FleetUtils has its Protection policy set to None",
+      "The calling script refers to the script include by its API name, for example new x_acme_fleet.FleetUtils()",
+      "The user running the script switches the application picker to x_acme_fleet"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "A script include's Accessible from field sets which applications can use it. All application scopes allows any scope, and This application scope only allows only its own. Out-of-scope applications call the script include by its API Name, which includes the owning application's scope. Further restrictions, such as Caller Access, can be layered on top.",
+    "whyWrong": {
+      "0": "Glide AJAX enabled makes a script include available to client scripts through GlideAjax. A server script in another scope doesn't need it.",
+      "2": "Protection policy controls whether people can view or edit the code after installation. It doesn't decide whether other scopes can call it.",
+      "4": "The application picker decides which application new records belong to during development. It doesn't affect which scope a script runs in."
+    },
+    "refs": [
+      {
+        "title": "Script includes",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/scripts/c_ScriptIncludes.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-005",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "The owner of a scoped script include sets Accessible from to All application scopes and Caller Access to Caller Restriction. A business rule in another application scope calls the script include for the first time. What happens?",
+    "options": [
+      "The call runs, and a restricted caller access record is created with the status Allowed",
+      "The call runs and nothing is recorded, because Accessible from allows all scopes",
+      "The call is denied, and a restricted caller access record is created with the status Requested for an admin or application administrator to allow or deny",
+      "The call is denied permanently until the owner changes Caller Access to None"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "With Caller Restriction, cross-scope calls must be manually approved. The system denies the call and creates a Restricted Caller Access record with the status Requested. An admin or application administrator then sets it to Allowed or Denied. Once a calling source is allowed, all of its later calls are allowed.",
+    "whyWrong": {
+      "0": "This describes Caller Tracking, which approves calls automatically and records them with the status Allowed.",
+      "1": "This describes Caller Access None, where calls are decided by Accessible from alone.",
+      "3": "The denial isn't permanent. An admin or application administrator can change the Requested record to Allowed without changing Caller Access."
+    },
+    "refs": [
+      {
+        "title": "Define cross-scope access to an application resource",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/set-RCA-level.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-006",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "The owner of a scoped table wants scripts in other application scopes to keep working without waiting for approval, but wants a record of every source that calls the table. Which setting on the table meets this?",
+    "options": [
+      "Caller Access: Caller Tracking",
+      "Caller Access: None",
+      "Caller Access: Caller Restriction",
+      "Runtime Access Tracking: Tracking"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Caller Tracking approves cross-scope calls automatically and tracks each one in the Restricted Caller Access table with the status Allowed. Caller Restriction also tracks calls, but each one waits for manual approval. Caller Access is set on the target resource (a table or script include) after Accessible from is set to All application scopes.",
+    "whyWrong": {
+      "1": "With None, calls are approved or denied by the Accessible from setting alone, and no calling sources are tracked.",
+      "2": "Caller Restriction denies each new calling source until an admin or application administrator allows it, so scripts would have to wait.",
+      "3": "Runtime Access Tracking is an application setting of the calling application. It creates cross-scope privilege records owned by the caller, not records owned by the target table."
+    },
+    "refs": [
+      {
+        "title": "Define cross-scope access to an application resource",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/set-RCA-level.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-007",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A Restricted Caller Access record with the status Allowed lets a business rule in x_acme_audit call a restricted script include. A developer then changes the business rule's script. What happens to the record?",
+    "options": [
+      "Nothing, because once a calling source is allowed, all of its later calls are allowed",
+      "It is deleted, and a new record is created on the next call",
+      "Its status changes to Denied",
+      "Its status changes to Invalidated, and an admin or application administrator must set it to Allowed or Denied"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "If a calling resource changes, such as when a business rule's script changes, its restricted caller access record status changes to Invalidated. An admin or application administrator must then update the status to Allowed or Denied. This stops a changed script from keeping access approved for the original one.",
+    "whyWrong": {
+      "0": "Later calls are allowed only while the calling source stays the same. Changing the script invalidates the approval.",
+      "1": "The existing record isn't deleted; its status changes to Invalidated.",
+      "2": "The system doesn't deny the access itself. It marks the record Invalidated so that an admin can decide."
+    },
+    "refs": [
+      {
+        "title": "Define cross-scope access to an application resource",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/set-RCA-level.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-008",
+    "objective": "3.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "Several settings control access between application scopes. Which two are controlled by the target application, the one whose resources are being accessed? (Choose two.)",
+    "options": [
+      "Cross-scope privilege records",
+      "Runtime Access Tracking",
+      "Restrict Table Choices",
+      "The table's application access fields, such as Can read and Can create",
+      "Restricted caller access records"
+    ],
+    "answer": [
+      3,
+      4
+    ],
+    "explanation": "Table design and runtime settings live on the target table, and restricted caller access records are owned by the target application, so the resource owner controls both. Application design and runtime settings, such as Runtime Access Tracking and Restrict Table Choices, belong to the application that needs access. Their cross-scope privilege records are owned by the calling application.",
+    "whyWrong": {
+      "0": "Cross-scope privilege records are owned by the calling application, the one whose script needs access.",
+      "1": "Runtime Access Tracking is an application setting of the application whose scripts reach out to other scopes.",
+      "2": "Restrict Table Choices limits which tables the developing application itself can pick at design time."
+    },
+    "refs": [
+      {
+        "title": "Application access settings",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/c_ApplicationAccessSettings.html"
+      },
+      {
+        "title": "Restricted caller access privilege settings",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/restricted-caller-access-privilege.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-009",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "The owner of the x_acme_payroll application wants to allow exactly one business rule in x_acme_benefits to call one specific script include in x_acme_payroll, and nothing else. Which restricted caller access combination fits?",
+    "options": [
+      "Scope-to-scope",
+      "Source-to-target",
+      "Scope-to-target",
+      "Source-to-scope"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Restricted caller access records combine a source (a scope or one resource in it) with a target (a scope or one resource in it). Source-to-target controls access from one specific source resource to one specific target resource, the narrowest combination. The records are created in the target application's scope.",
+    "whyWrong": {
+      "0": "Scope-to-scope covers all resources in the source application calling all resources in the target application.",
+      "2": "Scope-to-target lets every resource in x_acme_benefits call the script include, not just one business rule.",
+      "3": "Source-to-scope lets the one business rule reach every resource in x_acme_payroll, not just one script include."
+    },
+    "refs": [
+      {
+        "title": "Restricted caller access privilege settings",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/restricted-caller-access-privilege.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-010",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A Store application needs to call a resource in another application whose owner restricts callers. The Store app's developer packages a requested restricted caller access (RCA) record in the app. What happens when a customer installs the app?",
+    "options": [
+      "The packaged record grants access immediately on the customer instance",
+      "Nothing changes until the customer upgrades to the next family release",
+      "A scheduled job creates an RCA record with the status Requested in the target application, for an admin or application administrator to review",
+      "The installation stops until an admin approves the access"
+    ],
+    "answer": [
+      2
+    ],
+    "explanation": "A requested RCA lets Store apps ask for access to restricted resources without waiting for the next family release. On installation, scheduled jobs create real RCA records with the status Requested in the target application, once Upgrade Summary has run. A system admin or application admin reviews them and approves or denies them, and the application pages show a pending-review message.",
+    "whyWrong": {
+      "0": "A requested RCA is still awaiting approval. The target application's admin decides whether to allow it.",
+      "1": "Requested RCAs exist precisely so that Store apps don't have to wait for the next family release.",
+      "3": "The RCA records are created asynchronously by scheduled jobs after installation; the installation doesn't wait for approval."
+    },
+    "refs": [
+      {
+        "title": "Requested restricted caller access (RCA)",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/requested-rca.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-011",
+    "objective": "3.4",
+    "type": "multi",
+    "pick": 2,
+    "stem": "A table in x_acme_events is accessible from all application scopes with Can read and Can update selected, and Can create and Can delete cleared. A script in another scope queries a record, updates it, then calls insert() and deleteRecord(). Which two statements are true? (Choose two.)",
+    "options": [
+      "The query and the update succeed",
+      "The script throws an exception at insert() and stops running",
+      "The insert and the delete are not performed, and the script keeps running",
+      "The whole transaction is rolled back, including the update",
+      "The insert succeeds, because Can update implies Can create"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "Application access database settings decide which GlideRecord operations scripts from other scopes may perform on the table. Allowed operations, here read and update, run normally. Operations that aren't allowed simply don't happen: the script keeps running, admin users see a message, and no records are damaged.",
+    "whyWrong": {
+      "1": "The Securing Applications course shows that a refused operation doesn't crash the script; it continues to run.",
+      "3": "Only the operations that aren't allowed are skipped. The permitted update is kept.",
+      "4": "Each operation has its own setting. Can create must be selected separately before other scopes can insert records."
+    },
+    "refs": [
+      {
+        "title": "Securing Applications (developer course)",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=course&identifier=app_store_learnv2_securingapps_australia_securing_applications&module=course"
+      }
+    ]
+  },
+  {
+    "id": "3.4-012",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A developer builds a Flow Designer action in an application's spoke. Other applications should be able to reuse it, but nobody should be able to edit it. Which settings does the Professional Developer Guide recommend for the action?",
+    "options": [
+      "Accessible from: This application scope only; Protection: Read-only",
+      "Accessible from: All application scopes; Protection: None",
+      "Accessible from: This application scope only; Protection: None",
+      "Accessible from: All application scopes; Protection: Read-only"
+    ],
+    "answer": [
+      3
+    ],
+    "explanation": "The Professional Developer Guide's Flow Designer practices are to set the action's access to accessible from all scopes, so it can be reused across other apps and scopes, and to set Protection to Read-only, to avoid unwanted edits. The two settings answer different questions: who can use the action, and who can change it.",
+    "whyWrong": {
+      "0": "This application scope only keeps other applications from using the action.",
+      "1": "Protection None leaves the action open to edits.",
+      "2": "This combination blocks reuse from other scopes and also allows edits."
+    },
+    "refs": [
+      {
+        "title": "Professional Developer Guide",
+        "url": "https://developer.servicenow.com/print_page.do?release=australia&category=now-platform&identifier=pro-dev-intro&module=guide"
+      }
+    ]
+  },
+  {
+    "id": "3.4-013",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A script include in x_acme_pay is accessible from all application scopes. Its owner wants it to log the name of the application scope that called it. Which call returns that?",
+    "options": [
+      "gs.getCurrentScopeName()",
+      "gs.getCallerScopeName()",
+      "gs.getCurrentApplicationId()",
+      "gs.getUser().getCompanyID()"
+    ],
+    "answer": [
+      1
+    ],
+    "explanation": "Scoped GlideSystem getCallerScopeName() returns the scope name of the caller, or null if there is no caller. The API reference shows it in a script include accessible from all scopes, called from a script include in another scope. That lets an owner see or check which applications use the script include.",
+    "whyWrong": {
+      "0": "getCurrentScopeName() returns the name of the current scope, not the scope that made the call.",
+      "2": "getCurrentApplicationId() returns the sys_id of the application currently set in the application picker, not the name of the calling scope.",
+      "3": "getCompanyID() returns the current user's company sys_id. It has nothing to do with application scopes."
+    },
+    "refs": [
+      {
+        "title": "GlideSystem - Scoped",
+        "url": "https://www.servicenow.com/docs/r/australia/api-reference/server-api-reference/c_GlideSystemScopedAPI.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-014",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "A script include has Accessible from set to All application scopes and Caller Access set to None. A script in another application scope calls it. What decides whether the call is allowed?",
+    "options": [
+      "The Accessible from setting; no approval record is involved",
+      "An admin must first approve a Restricted Caller Access record with the status Requested",
+      "The calling application's protection policy",
+      "Whether the user running the script has the admin role"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "Caller Access None means cross-scope calls are approved or denied based on the value of the Accessible from field. With All application scopes, the call runs. The other two values add control: Caller Tracking records each calling source automatically, and Caller Restriction requires each one to be approved.",
+    "whyWrong": {
+      "1": "Requested records that need approval come from Caller Restriction, not None.",
+      "2": "A protection policy controls viewing and editing installed code. It has no part in runtime cross-scope access.",
+      "3": "Cross-scope access settings restrict applications from other applications, not users. The user's roles don't decide it."
+    },
+    "refs": [
+      {
+        "title": "Define cross-scope access to an application resource",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/set-RCA-level.html"
+      }
+    ]
+  },
+  {
+    "id": "3.4-015",
+    "objective": "3.4",
+    "type": "single",
+    "pick": 1,
+    "stem": "Application administration is enabled for the x_acme_hr application. Who can set cross-scope access to its resources, for example by allowing or denying Requested restricted caller access records?",
+    "options": [
+      "Only application administrators of x_acme_hr",
+      "Any user with the admin role",
+      "Developers of the application that made the call",
+      "Any user with the security_admin role"
+    ],
+    "answer": [
+      0
+    ],
+    "explanation": "If application administration is enabled for the target application, only that application's application administrators can set access to it. If it isn't enabled, an admin user can. This lets a scoped application keep control of its own resources, which fits delegated development.",
+    "whyWrong": {
+      "1": "admin users can set access only when application administration isn't enabled for the target application.",
+      "2": "The calling application asks for access; it can't approve its own request. The target application controls it.",
+      "3": "security_admin is the elevated role used to manage access controls (ACLs). It isn't what the docs name for setting cross-scope access."
+    },
+    "refs": [
+      {
+        "title": "Define cross-scope access to an application resource",
+        "url": "https://www.servicenow.com/docs/r/australia/application-development/set-RCA-level.html"
+      }
+    ]
+  }
+]
