@@ -9,7 +9,7 @@ export interface QuestionViewProps {
   onChange: (selected: number[]) => void
   /** Lock the options and show the result: right and wrong marks, whyWrong notes, explanation and references. */
   reveal?: boolean
-  /** Called on Enter, unless focus is on a button or link (those keep their own Enter). */
+  /** Called on Enter, unless focus is on a button, link or other control (those keep their own Enter). */
   onEnter?: () => void
 }
 
@@ -22,7 +22,7 @@ export function QuestionView({ question: q, selected, onChange, reveal = false, 
     function onKey(e: KeyboardEvent) {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
       const target = e.target as HTMLElement | null
-      if (target?.closest('button, a, textarea, input[type=text]')) return
+      if (target?.closest('button, a, textarea, select, input[type=text]')) return
       if (e.key === 'Enter' && onEnter) {
         e.preventDefault()
         if (!e.repeat) onEnter()
