@@ -1,6 +1,6 @@
 # CADPrep · Plan
 
-Status: **complete 2026-12-18**: all 14 parts merged (PRs #1–#14), 300 questions
+Status: **complete 2026-12-18**: all 14 parts merged (PRs #1–#14), 300 questions. Follow-up P5 (Ask AI) approved 2026-12-19, in progress.
 
 Each part runs in its own session, with its own worktree, branch (`part/<id>-<slug>`) and PR against `main`. A part starts only after the parts it depends on are merged. The planning session ticks the status here after each merge; parts don't edit this file, which keeps parallel PRs free of conflicts.
 
@@ -14,6 +14,7 @@ Legend: ☐ to do · ◐ in progress · ☑ merged
 | P2 | **Practice mode.** Choose a domain, objective or all. One question at a time. Exact-match scoring for single and multi answers. Feedback panel with the explanation, why each wrong option is wrong, and references. Every answer is recorded in the store. | P1 | ☑ |
 | P3 | **Mock exam.** Weighted builder (12/12/12/12/6/6, least-seen first), written test-first. 90-minute timer, flagging and navigation, submit when time runs out, results per domain, full review. History saved. | P2 | ☑ |
 | P4 | **Review and Stats.** FSRS cards (wrong = Again, right = Good) and a due queue with misses first. Stats: accuracy per domain and objective, the 3 weakest objectives with a "practise" button, mock history. JSON export and import. | P3 | ☑ |
+| P5 | **Ask AI.** In Practice and Review, a row to send the question to Claude, ChatGPT, Copilot or Gemini in English, German or Persian. It copies a tutor prompt and opens the chosen AI (prefilled where supported), with a Share button where available. Design: `docs/AskAI-Design.md`. | P4 | ◐ |
 
 ## Question bank
 
