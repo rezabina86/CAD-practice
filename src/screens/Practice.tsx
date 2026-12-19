@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AskAi } from '../components/AskAi.tsx'
 import { QuestionView } from '../components/QuestionView.tsx'
 import { QUESTIONS } from '../data/questions.ts'
 import { DOMAINS, OBJECTIVES, domainOf, type Question } from '../data/types.ts'
@@ -95,6 +96,7 @@ export function Practice({ initialScope }: { initialScope?: Scope }) {
         )}
         <span className="muted keys">Keys: 1–9 choose · Enter {revealed ? 'next' : 'submit'}</span>
       </div>
+      <AskAi question={current} selected={selected} revealed={revealed} />
     </section>
   )
 }

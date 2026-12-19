@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AskAi } from '../components/AskAi.tsx'
 import { QuestionView } from '../components/QuestionView.tsx'
 import { QUESTION_BY_ID } from '../data/questions.ts'
 import type { Question } from '../data/types.ts'
@@ -131,6 +132,7 @@ export function Review() {
         )}
         <span className="muted keys">Keys: 1–9 choose · Enter {revealed ? 'next' : 'submit'}</span>
       </div>
+      <AskAi question={current} selected={selected} revealed={revealed} />
     </section>
   )
 }

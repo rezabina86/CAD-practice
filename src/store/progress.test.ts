@@ -1,9 +1,12 @@
 import { beforeEach, expect, test } from 'vitest'
 import type { Question } from '../data/types.ts'
 import { review, seedCards } from '../lib/srs.ts'
-import { migrate, useProgress, VERSION } from './progress.ts'
+import { DEFAULT_SETTINGS, migrate, useProgress, VERSION } from './progress.ts'
 
-beforeEach(() => useProgress.getState().reset())
+beforeEach(() => {
+  useProgress.getState().reset()
+  useProgress.getState().setSettings(DEFAULT_SETTINGS)
+})
 
 test('recordAnswer counts answers per question id', () => {
   const { recordAnswer } = useProgress.getState()
@@ -18,8 +21,9 @@ test('recordAnswer counts answers per question id', () => {
 
 test('migrate keeps saved answers and fills in missing fields', () => {
   const answers = { '1.1-001': { seen: 1, correct: 0, lastAt: 5, lastCorrect: false } }
-  expect(migrate({ answers }, 0)).toEqual({ answers, exam: null, examHistory: [], cards: seedCards(answers) })
-  expect(migrate(null, 0)).toEqual({ answers: {}, exam: null, examHistory: [], cards: {} })
+  const settings = DEFAULT_SETTINGS
+  expect(migrate({ answers }, 0)).toEqual({ answers, exam: null, examHistory: [], cards: seedCards(answers), settings })
+  expect(migrate(null, 0)).toEqual({ answers: {}, exam: null, examHistory: [], cards: {}, settings })
 })
 
 test('migrate v1 → v2 adds no running exam and an empty exam history', () => {
@@ -34,11 +38,34 @@ test('migrate v2 → v3 seeds an FSRS card for every answered question and keeps
   }
   const v2 = { answers, exam: null, examHistory: [] }
   const migrated = migrate(v2, 2)
-  expect(VERSION).toBe(3)
-  expect(migrated).toEqual({ ...v2, cards: seedCards(answers) })
+  expect(migrated).toEqual({ ...v2, cards: seedCards(answers), settings: DEFAULT_SETTINGS })
   expect(migrated.cards['2.2-004']).toEqual(review(undefined, false, 2000))
   // already-v3 data keeps its cards
   expect(migrate(migrated, 3).cards).toBe(migrated.cards)
+})
+
+test('migrate v3 → v4 adds Ask AI settings (ChatGPT, English) and keeps everything else', () => {
+  const answers = { '1.1-001': { seen: 1, correct: 1, lastAt: 1000, lastCorrect: true } }
+  const v3 = { answers, exam: null, examHistory: [], cards: seedCards(answers) }
+  expect(VERSION).toBe(4)
+  expect(DEFAULT_SETTINGS).toEqual({ provider: 'chatgpt', language: 'en' })
+  expect(migrate(v3, 3)).toEqual({ ...v3, settings: { provider: 'chatgpt', language: 'en' } })
+  // saved settings are kept; unknown values (e.g. from a hand-edited backup) fall back to the defaults
+  const v4 = { ...v3, settings: { provider: 'claude', language: 'fa' } }
+  expect(migrate(v4, 4).settings).toEqual({ provider: 'claude', language: 'fa' })
+  expect(migrate({ ...v3, settings: { provider: 'bard', language: 'xx' } }, 4).settings).toEqual(DEFAULT_SETTINGS)
+})
+
+test('setSettings changes the Ask AI choices, and reset keeps them', () => {
+  const s = useProgress.getState
+  expect(s().settings).toEqual(DEFAULT_SETTINGS)
+  s().setSettings({ provider: 'gemini' })
+  s().setSettings({ language: 'de' })
+  expect(s().settings).toEqual({ provider: 'gemini', language: 'de' })
+  s().recordAnswer('1.1-001', true, 1000)
+  s().reset()
+  expect(s().answers).toEqual({})
+  expect(s().settings).toEqual({ provider: 'gemini', language: 'de' })
 })
 
 test('recordAnswer also reviews the question\'s FSRS card', () => {
@@ -52,7 +79,7 @@ test('recordAnswer also reviews the question\'s FSRS card', () => {
 test('replace swaps in all progress at once', () => {
   const s = useProgress.getState
   s().recordAnswer('1.1-001', true, 1000)
-  const data = { answers: {}, exam: null, examHistory: [], cards: {} }
+  const data = { answers: {}, exam: null, examHistory: [], cards: {}, settings: DEFAULT_SETTINGS }
   s().replace(data)
   expect(s().answers).toEqual({})
   expect(s().cards).toEqual({})

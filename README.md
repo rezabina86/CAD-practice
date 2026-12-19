@@ -10,6 +10,7 @@ The UI is deliberately plain: the product is the question bank, built from the o
 - **Practice.** Pick all questions, a domain or an objective. After each answer you see whether it was right, the explanation, why each wrong option is wrong, and ServiceNow docs references.
 - **Mock exam.** 60 questions weighted like the real exam (12/12/12/12/6/6), least-seen first, with a 90-minute timer, flags, and a result per domain followed by a full review. A running exam survives a reload.
 - **Review.** Every answered question, from Practice, a mock exam or Review itself, becomes an FSRS card (wrong = Again, right = Good). Review asks the cards that are due, missed ones first.
+- **Ask AI.** In Practice and Review, hand a hard question to Claude, ChatGPT, Copilot or Gemini, with the explanation in English, German or Persian. Before you answer, the prompt asks the AI to explain the question without giving the answer; after, it includes the right answer, yours, the explanation and the docs. The app copies the prompt and opens the chat (ChatGPT gets it prefilled); **Share…** sends it to an AI app where the browser supports it. There's no API key and no network code: nothing leaves the device except what you paste or share.
 - **Stats.** Accuracy and questions seen per domain and objective, your 3 weakest objectives with a button to practise each, and mock exam history.
 - **Backup.** Export progress as `cadprep-progress-YYYY-MM-DD.json`, import it to restore, or reset everything.
 
@@ -22,7 +23,7 @@ When an update is ready, a banner offers to reload; it never interrupts a mock e
 On the Stats tab, **Export progress** opens the share sheet: save the file to Files or iCloud Drive.
 To restore it, or to move to another device, use **Import progress** in the app you want it in. Import checks the file and asks before replacing anything.
 
-- Design: [docs/CADPrep-Design.md](docs/CADPrep-Design.md)
+- Design: [docs/CADPrep-Design.md](docs/CADPrep-Design.md); Ask AI: [docs/AskAI-Design.md](docs/AskAI-Design.md)
 - Plan, with its parts and their status: [docs/CADPrep-Plan.md](docs/CADPrep-Plan.md)
 - Rules for working on it: [CLAUDE.md](CLAUDE.md)
 
@@ -47,9 +48,9 @@ src/
     types.ts            Question type, blueprint (domains, objectives, targets), domainOf()
     questions.ts        loader: QUESTIONS, QUESTION_BY_ID, countByDomain()
     questions/          one <objective>.json per objective, each a JSON array of questions
-  lib/                  logic, tested with Vitest: scoring, practice, exam, srs (FSRS), stats, backup
+  lib/                  logic, tested with Vitest: scoring, practice, exam, srs (FSRS), stats, backup, askAi
   store/progress.ts     Zustand store, saved under the permanent key "cadprep-v1"; its migrate() upgrades older saves
-  components/           QuestionView (one question with its feedback), Backup (export, import, reset)
+  components/           QuestionView (one question with its feedback), AskAi (Ask AI row), Backup (export, import, reset)
   screens/              one screen per tab
   App.tsx               tab shell: Practice, Exam, Review, Stats
   UpdateBanner.tsx      "Update available" banner (service worker in prompt mode)

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Question } from '../data/types.ts'
+import { LANGUAGES, PROVIDERS, type Language, type ProviderId } from '../lib/askAi.ts'
 import { EXAM_DURATION_MS, scoreExam, type ExamScore } from '../lib/exam.ts'
 import { isComplete, isCorrect } from '../lib/scoring.ts'
 import { review, seedCards, type SrsCard } from '../lib/srs.ts'
@@ -8,17 +9,18 @@ import { review, seedCards, type SrsCard } from '../lib/srs.ts'
 /*
  * Progress, saved in localStorage under STORAGE_KEY. The key never changes.
  *
- * Saved shape, version 3:
+ * Saved shape, version 4:
  *   answers: { [questionId]: AnswerStats }   one entry per question ever answered, keyed by its permanent id
  *   exam: ExamRun | null                     the mock exam in progress, so it survives a reload or iOS killing the app
  *   examHistory: ExamResult[]                every submitted mock exam, oldest first
  *   cards: { [questionId]: SrsCard }         the FSRS review card of every answered question (v3; seeded from answers)
+ *   settings: { provider, language }         the Ask AI choices (v4)
  *
  * To change the shape: add the field to ProgressData, initial() and partialize, bump VERSION,
  * and add an `if (version < N)` step to migrate().
  */
 export const STORAGE_KEY = 'cadprep-v1'
-export const VERSION = 3
+export const VERSION = 4
 
 export interface AnswerStats {
   /** times answered */
@@ -56,11 +58,20 @@ export interface ExamResult extends ExamScore {
   flags: string[]
 }
 
+/** The Ask AI choices: which chat to open and the language of its explanation. */
+export interface Settings {
+  provider: ProviderId
+  language: Language
+}
+
+export const DEFAULT_SETTINGS: Settings = { provider: 'chatgpt', language: 'en' }
+
 export interface ProgressData {
   answers: Record<string, AnswerStats>
   exam: ExamRun | null
   examHistory: ExamResult[]
   cards: Record<string, SrsCard>
+  settings: Settings
 }
 
 interface ProgressState extends ProgressData {
@@ -76,10 +87,21 @@ interface ProgressState extends ProgressData {
   submitExam: (questions: readonly Question[], now?: number) => ExamResult
   /** Replaces all progress, e.g. with an imported backup. */
   replace: (data: ProgressData) => void
+  setSettings: (change: Partial<Settings>) => void
+  /** Clears all progress; the settings stay. */
   reset: () => void
 }
 
-const initial = (): ProgressData => ({ answers: {}, exam: null, examHistory: [], cards: {} })
+const initial = (): ProgressData => ({ answers: {}, exam: null, examHistory: [], cards: {}, settings: DEFAULT_SETTINGS })
+
+/** Saved settings, with any unknown value replaced by its default. */
+function cleanSettings(saved: Partial<Settings> | undefined): Settings {
+  const { provider, language } = { ...DEFAULT_SETTINGS, ...saved }
+  return {
+    provider: PROVIDERS.some((p) => p.id === provider) ? provider : DEFAULT_SETTINGS.provider,
+    language: LANGUAGES.some((l) => l.id === language) ? language : DEFAULT_SETTINGS.language,
+  }
+}
 
 /** Brings saved data of any earlier `version` up to VERSION. */
 export function migrate(persisted: unknown, version: number): ProgressData {
@@ -90,6 +112,8 @@ export function migrate(persisted: unknown, version: number): ProgressData {
     state.examHistory = []
   }
   if (version < 3) state.cards = seedCards(state.answers)
+  // v4 added settings; cleaning them every time also guards against a hand-edited backup
+  state.settings = cleanSettings(state.settings)
   return { ...initial(), ...state }
 }
 
@@ -99,6 +123,7 @@ export const progressData = (s: ProgressData): ProgressData => ({
   exam: s.exam,
   examHistory: s.examHistory,
   cards: s.cards,
+  settings: s.settings,
 })
 
 const stats = (prev: AnswerStats | undefined, correct: boolean, now: number): AnswerStats => ({
@@ -152,7 +177,8 @@ export const useProgress = create<ProgressState>()(
           return result
         },
         replace: (data) => set(data),
-        reset: () => set(initial()),
+        setSettings: (change) => set((s) => ({ settings: { ...s.settings, ...change } })),
+        reset: () => set((s) => ({ ...initial(), settings: s.settings })),
       }
     },
     {

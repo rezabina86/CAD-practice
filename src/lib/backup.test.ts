@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
 import { seedCards } from './srs.ts'
-import { VERSION } from '../store/progress.ts'
+import { DEFAULT_SETTINGS, VERSION } from '../store/progress.ts'
 import { backupFileName, parseBackup, toBackup } from './backup.ts'
 
 const answers = { '1.1-001': { seen: 2, correct: 1, lastAt: 1000, lastCorrect: true } }
-const data = { answers, exam: null, examHistory: [], cards: seedCards(answers) }
+const data = { answers, exam: null, examHistory: [], cards: seedCards(answers), settings: DEFAULT_SETTINGS }
 
 test('a backup round-trips through JSON', () => {
   const text = toBackup(data)
