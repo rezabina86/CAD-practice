@@ -1,6 +1,6 @@
 # CADPrep · Progress in Practice · Design
 
-Status: **direction chosen 2026-12-27, details awaiting approval**
+Status: **approved 2026-12-27**
 
 Practice shows how much of each objective you have done, and one tap continues where you left off.
 
