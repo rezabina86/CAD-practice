@@ -23,7 +23,7 @@ When an update is ready, a banner offers to reload; it never interrupts a mock e
 On the Stats tab, **Export progress** opens the share sheet: save the file to Files or iCloud Drive.
 To restore it, or to move to another device, use **Import progress** in the app you want it in. Import checks the file and asks before replacing anything.
 
-- Design: [docs/CADPrep-Design.md](docs/CADPrep-Design.md); Ask AI: [docs/AskAI-Design.md](docs/AskAI-Design.md)
+- Design: [docs/CADPrep-Design.md](docs/CADPrep-Design.md); Ask AI: [docs/AskAI-Design.md](docs/AskAI-Design.md); Progress in Practice: [docs/Progress-Design.md](docs/Progress-Design.md)
 - Plan, with its parts and their status: [docs/CADPrep-Plan.md](docs/CADPrep-Plan.md)
 - Rules for working on it: [CLAUDE.md](CLAUDE.md)
 
