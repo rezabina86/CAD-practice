@@ -7,7 +7,7 @@ The UI is deliberately plain: the product is the question bank, built from the o
 
 ## Features
 
-- **Practice.** Pick all questions, a domain or an objective. After each answer you see whether it was right, the explanation, why each wrong option is wrong, and ServiceNow docs references.
+- **Practice.** A card at the top shows where to continue, with how much of it you have done. Or pick all questions, a domain or an objective; each shows how many of its questions you have answered. After each answer you see whether it was right, the explanation, why each wrong option is wrong, and ServiceNow docs references.
 - **Mock exam.** 60 questions weighted like the real exam (12/12/12/12/6/6), least-seen first, with a 90-minute timer, flags, and a result per domain followed by a full review. A running exam survives a reload.
 - **Review.** Every answered question, from Practice, a mock exam or Review itself, becomes an FSRS card (wrong = Again, right = Good). Review asks the cards that are due, missed ones first.
 - **Ask AI.** In Practice and Review, hand a hard question to Claude, ChatGPT, Copilot or Gemini, with the explanation in English, German or Persian. Before you answer, the prompt asks the AI to explain the question without giving the answer; after, it includes the right answer, yours, the explanation and the docs. The app copies the prompt and opens the chat (ChatGPT gets it prefilled); **Share…** sends it to an AI app where the browser supports it. There's no API key and no network code: nothing leaves the device except what you paste or share.

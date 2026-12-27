@@ -1,15 +1,29 @@
 import { expect, test } from 'vitest'
 import { seedCards } from './srs.ts'
-import { DEFAULT_SETTINGS, VERSION } from '../store/progress.ts'
+import { DEFAULT_SETTINGS, VERSION, type ProgressData } from '../store/progress.ts'
 import { backupFileName, parseBackup, toBackup } from './backup.ts'
 
 const answers = { '1.1-001': { seen: 2, correct: 1, lastAt: 1000, lastCorrect: true } }
-const data = { answers, exam: null, examHistory: [], cards: seedCards(answers), settings: DEFAULT_SETTINGS }
+const data: ProgressData = {
+  answers,
+  exam: null,
+  examHistory: [],
+  cards: seedCards(answers),
+  settings: DEFAULT_SETTINGS,
+  lastScope: { kind: 'objective', id: '1.1' },
+}
 
 test('a backup round-trips through JSON', () => {
   const text = toBackup(data)
   expect(JSON.parse(text)).toMatchObject({ app: 'cadprep', version: VERSION })
   expect(parseBackup(text)).toEqual(data)
+})
+
+test('a backup keeps lastScope, and an unknown one is dropped', () => {
+  const domain: ProgressData = { ...data, lastScope: { kind: 'domain', id: 5 } }
+  expect(parseBackup(toBackup(domain)).lastScope).toEqual({ kind: 'domain', id: 5 })
+  const edited = JSON.stringify({ version: VERSION, state: { ...data, lastScope: { kind: 'objective', id: '7.1' } } })
+  expect(parseBackup(edited).lastScope).toBeNull()
 })
 
 test('an older backup is migrated', () => {

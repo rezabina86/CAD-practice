@@ -16,6 +16,31 @@ export function scopeLabel(scope: Scope): string {
   return `${scope.id} ${OBJECTIVES.find((o) => o.id === scope.id)?.title}`
 }
 
+/** The short name of a scope inside a sentence: "1.1", "domain 1" or "all questions". */
+export function scopeName(scope: Scope): string {
+  if (scope.kind === 'all') return 'all questions'
+  return scope.kind === 'domain' ? `domain ${scope.id}` : scope.id
+}
+
+/**
+ * Where to continue: `lastScope` while it has unanswered questions, otherwise the next objective in blueprint
+ * order that has some, starting after `lastScope` and wrapping round to 1.1. Null when every question is answered.
+ */
+export function continueScope(
+  questions: readonly Question[],
+  answers: Readonly<Record<string, AnswerStats>>,
+  lastScope: Scope | null,
+): Scope | null {
+  const open = questions.filter((q) => !answers[q.id])
+  if (lastScope && inScope(open, lastScope).length > 0) return lastScope
+  const last = OBJECTIVES.findLastIndex((o) =>
+    lastScope?.kind === 'domain' ? domainOf(o.id) === lastScope.id : lastScope?.kind === 'objective' && o.id === lastScope.id,
+  )
+  const inOrder = [...OBJECTIVES.slice(last + 1), ...OBJECTIVES.slice(0, last + 1)]
+  const next = inOrder.find((o) => open.some((q) => q.objective === o.id))
+  return next ? { kind: 'objective', id: next.id } : null
+}
+
 /**
  * The next question to ask from `pool`: a random unseen one first, then the least recently seen.
  * `lastId` (the question just asked) is skipped unless it is the only one. `random` is injectable for tests.
