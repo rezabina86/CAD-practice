@@ -10,6 +10,7 @@
   --ok-bg: #e8f5ec;
   --bad: #a32020;
   --bad-bg: #fbeaea;
+  --here-bg: #e9eff7;
   font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
   background: var(--bg);
   color: var(--fg);
@@ -28,6 +29,7 @@
     --ok-bg: #16281b;
     --bad: #f08a8a;
     --bad-bg: #2e1717;
+    --here-bg: #1b2636;
   }
 }
 
@@ -140,12 +142,63 @@ button:disabled {
 
 button.primary {
   min-height: 3rem;
-  padding: 0 1.5rem;
+  padding: 0.5rem 1.5rem;
   border: none;
   border-radius: 0.5rem;
   background: var(--accent);
   color: var(--accent-fg);
   font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Practice: where to continue */
+.continue {
+  padding: 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+}
+
+.continue h3,
+.continue p {
+  margin: 0 0 0.5rem;
+}
+
+.continue h3 {
+  color: var(--accent);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.continue .name {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.continue .bar {
+  height: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.continue .bar div {
+  height: 100%;
+  background: var(--accent);
+}
+
+.continue button {
+  width: 100%;
 }
 
 /* Practice: scope picker */
@@ -174,6 +227,14 @@ button.scope {
 
 .scopes > li > button.scope {
   font-weight: 600;
+}
+
+button.scope.here {
+  padding-left: 0.5rem;
+  border-left: 4px solid var(--accent);
+  background: var(--here-bg);
+  /* room on the right, while the numbers stay aligned */
+  box-shadow: 0.5rem 0 var(--here-bg);
 }
 
 .summary {

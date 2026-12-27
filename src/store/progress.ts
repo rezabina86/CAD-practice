@@ -1,26 +1,28 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Question } from '../data/types.ts'
+import { DOMAINS, isObjectiveId, type Question } from '../data/types.ts'
 import { LANGUAGES, PROVIDERS, type Language, type ProviderId } from '../lib/askAi.ts'
 import { EXAM_DURATION_MS, scoreExam, type ExamScore } from '../lib/exam.ts'
+import type { Scope } from '../lib/practice.ts'
 import { isComplete, isCorrect } from '../lib/scoring.ts'
 import { review, seedCards, type SrsCard } from '../lib/srs.ts'
 
 /*
  * Progress, saved in localStorage under STORAGE_KEY. The key never changes.
  *
- * Saved shape, version 4:
+ * Saved shape, version 5:
  *   answers: { [questionId]: AnswerStats }   one entry per question ever answered, keyed by its permanent id
  *   exam: ExamRun | null                     the mock exam in progress, so it survives a reload or iOS killing the app
  *   examHistory: ExamResult[]                every submitted mock exam, oldest first
  *   cards: { [questionId]: SrsCard }         the FSRS review card of every answered question (v3; seeded from answers)
  *   settings: { provider, language }         the Ask AI choices (v4)
+ *   lastScope: Scope | null                  where the last Practice answer was given (v5; seeded from answers)
  *
  * To change the shape: add the field to ProgressData, initial() and partialize, bump VERSION,
  * and add an `if (version < N)` step to migrate().
  */
 export const STORAGE_KEY = 'cadprep-v1'
-export const VERSION = 4
+export const VERSION = 5
 
 export interface AnswerStats {
   /** times answered */
@@ -72,6 +74,8 @@ export interface ProgressData {
   examHistory: ExamResult[]
   cards: Record<string, SrsCard>
   settings: Settings
+  /** the scope of the last answer given in Practice; Exam and Review don't touch it */
+  lastScope: Scope | null
 }
 
 interface ProgressState extends ProgressData {
@@ -88,11 +92,19 @@ interface ProgressState extends ProgressData {
   /** Replaces all progress, e.g. with an imported backup. */
   replace: (data: ProgressData) => void
   setSettings: (change: Partial<Settings>) => void
+  setLastScope: (scope: Scope) => void
   /** Clears all progress; the settings stay. */
   reset: () => void
 }
 
-const initial = (): ProgressData => ({ answers: {}, exam: null, examHistory: [], cards: {}, settings: DEFAULT_SETTINGS })
+const initial = (): ProgressData => ({
+  answers: {},
+  exam: null,
+  examHistory: [],
+  cards: {},
+  settings: DEFAULT_SETTINGS,
+  lastScope: null,
+})
 
 /** Saved settings, with any unknown value replaced by its default. */
 function cleanSettings(saved: Partial<Settings> | undefined): Settings {
@@ -101,6 +113,24 @@ function cleanSettings(saved: Partial<Settings> | undefined): Settings {
     provider: PROVIDERS.some((p) => p.id === provider) ? provider : DEFAULT_SETTINGS.provider,
     language: LANGUAGES.some((l) => l.id === language) ? language : DEFAULT_SETTINGS.language,
   }
+}
+
+/** A saved scope, or null when it isn't one the blueprint has. */
+function cleanScope(saved: Scope | null | undefined): Scope | null {
+  if (saved?.kind === 'all') return { kind: 'all' }
+  if (saved?.kind === 'domain' && DOMAINS.some((d) => d.id === saved.id)) return { kind: 'domain', id: saved.id }
+  if (saved?.kind === 'objective' && isObjectiveId(saved.id)) return { kind: 'objective', id: saved.id }
+  return null
+}
+
+/** The objective of the most recent answer that didn't come from a submitted mock exam. */
+function latestScope({ answers = {}, examHistory = [] }: Partial<ProgressData>): Scope | null {
+  const exams = new Set(examHistory.map((e) => e.finishedAt))
+  const [latest] = Object.entries(answers)
+    .filter(([, a]) => !exams.has(a.lastAt))
+    .sort(([, a], [, b]) => b.lastAt - a.lastAt)
+  const objective = latest?.[0].split('-')[0]
+  return objective && isObjectiveId(objective) ? { kind: 'objective', id: objective } : null
 }
 
 /** Brings saved data of any earlier `version` up to VERSION. */
@@ -114,6 +144,8 @@ export function migrate(persisted: unknown, version: number): ProgressData {
   if (version < 3) state.cards = seedCards(state.answers)
   // v4 added settings; cleaning them every time also guards against a hand-edited backup
   state.settings = cleanSettings(state.settings)
+  if (version < 5) state.lastScope = latestScope(state)
+  state.lastScope = cleanScope(state.lastScope)
   return { ...initial(), ...state }
 }
 
@@ -124,6 +156,7 @@ export const progressData = (s: ProgressData): ProgressData => ({
   examHistory: s.examHistory,
   cards: s.cards,
   settings: s.settings,
+  lastScope: s.lastScope,
 })
 
 const stats = (prev: AnswerStats | undefined, correct: boolean, now: number): AnswerStats => ({
@@ -178,6 +211,7 @@ export const useProgress = create<ProgressState>()(
         },
         replace: (data) => set(data),
         setSettings: (change) => set((s) => ({ settings: { ...s.settings, ...change } })),
+        setLastScope: (scope) => set({ lastScope: scope }),
         reset: () => set((s) => ({ ...initial(), settings: s.settings })),
       }
     },
